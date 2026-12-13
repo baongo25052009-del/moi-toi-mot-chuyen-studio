@@ -1508,7 +1508,35 @@ a {
 
 @media (max-width: 640px) {
   .topbar-inner {
-    padding: 12px 14px;
+    padding: 11px 14px;
+    gap: 8px;
+  }
+  .brand {
+    gap: 9px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .brand-mark svg {
+    width: 22px;
+    height: 22px;
+  }
+  .brand-title {
+    font-size: 14px;
+  }
+  .topbar-actions {
+    gap: 6px;
+  }
+  #btnRefresh {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .status-chip {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
   }
   .shell {
     padding: 18px 14px 64px;
