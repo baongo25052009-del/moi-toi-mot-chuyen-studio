@@ -461,16 +461,24 @@ function renderSpotlight() {
   }
 
   const isSched = isVideoScheduled(featured);
-  const thumbUrl = featured.videoId
+  const thumbUrl = !isSched && featured.videoId
     ? `https://i.ytimg.com/vi/${encodeURIComponent(featured.videoId)}/hqdefault.jpg`
     : "";
   const g = genreInfo(featured.genre);
 
   wrap.innerHTML = `
     ${
-      thumbUrl
-        ? `<img class="spotlight-thumb" src="${thumbUrl}" alt="${escapeHtml(featured.title)}" loading="lazy" onerror="this.style.display='none'" />`
-        : ""
+      isSched
+        ? `
+          <div class="scheduled-poster">
+            <div class="scheduled-poster-eyebrow">ĐÃ TẢI LÊN YOUTUBE · CHỜ CÔNG KHAI</div>
+            <div class="scheduled-poster-time tabular">${escapeHtml(formatDateTimeVN(featured.scheduledAtUTC))}</div>
+            <div class="scheduled-poster-sub">Full HD 1080p · Giọng Ngọc Huyền 48kHz · ${escapeHtml(g.short)}</div>
+          </div>
+        `
+        : thumbUrl
+          ? `<img class="spotlight-thumb" src="${thumbUrl}" alt="${escapeHtml(featured.title)}" loading="lazy" onerror="this.style.display='none'" />`
+          : ""
     }
     <div class="spotlight-body">
       <div class="spotlight-kicker">${isSched ? "Sắp lên sóng YouTube" : "Tập mới nhất trên kênh"}</div>
@@ -624,16 +632,24 @@ function renderVideos() {
     .map((entry) => {
       const scheduled = isVideoScheduled(entry);
       const g = genreInfo(entry.genre);
-      const thumbUrl = entry.videoId
+      const thumbUrl = !scheduled && entry.videoId
         ? `https://i.ytimg.com/vi/${encodeURIComponent(entry.videoId)}/hqdefault.jpg`
         : "";
       return `
         <article class="video-card">
           <div class="video-thumb-wrap">
             ${
-              thumbUrl
-                ? `<img class="video-thumb" src="${thumbUrl}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.opacity='0'" />`
-                : ""
+              scheduled
+                ? `
+                  <div class="scheduled-poster">
+                    <div class="scheduled-poster-eyebrow">SẮP LÊN SÓNG YOUTUBE</div>
+                    <div class="scheduled-poster-time tabular">${escapeHtml(formatDateTimeVN(entry.scheduledAtUTC))}</div>
+                    <div class="scheduled-poster-sub">Ảnh bìa sẽ tự hiện khi video công khai</div>
+                  </div>
+                `
+                : thumbUrl
+                  ? `<img class="video-thumb" src="${thumbUrl}" alt="${escapeHtml(entry.title)}" loading="lazy" onerror="this.style.opacity='0'" />`
+                  : ""
             }
             <div class="video-thumb-overlay">
               <span class="video-pill ${scheduled ? "scheduled" : "published"}">
