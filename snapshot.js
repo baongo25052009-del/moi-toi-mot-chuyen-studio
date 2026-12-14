@@ -1,5 +1,4 @@
-// Dữ liệu ảnh chụp kênh mới nhất (chỉ chứa thông tin công khai của kênh, KHÔNG chứa mật khẩu hay khóa bí mật)
-// Giúp trang web hiển thị ngay kho video & lịch đăng thật trước cả khi kết nối quyền điều khiển.
+// Dữ liệu ảnh chụp kênh mới nhất (chỉ chứa thông tin công khai của kênh, không chứa mật khẩu hay khóa bí mật)
 
 export const REPO_OWNER = "ngongogiabao11-commits";
 export const REPO_NAME = "moi-toi-mot-chuyen-bot";
@@ -7,7 +6,7 @@ export const AUTOPILOT_WORKFLOW_FILE = "daily-youtube-autopilot.yml";
 export const ENGAGEMENT_WORKFLOW_FILE = "post-publish-engagement.yml";
 
 export const GENRES = [
-  { id: "auto", label: "Tự xoay vòng thông minh", short: "Tự chọn", desc: "Máy tự chọn chủ đề ít trùng nhất trong 7 thể loại" },
+  { id: "auto", label: "Tự xoay vòng thông minh (7 chủ đề)", short: "Tự chọn", desc: "Máy tự chọn chủ đề mới lạ, không lặp lại" },
   { id: "rule_bent", label: "Thế Giới Lệch Một Luật", short: "Lệch 1 Luật", desc: "Bộ ba Tít – Mây – Nút xử lý quy luật đời thường bị bẻ cong" },
   { id: "history_weird", label: "Lịch Sử Kỳ Dị Có Thật", short: "Lịch Sử Lạ", desc: "Chuyện có thật ngoài đời khó tin như bịa" },
   { id: "whatif", label: "Giả Tưởng Sẽ Ra Sao Nếu", short: "Giả Tưởng", desc: "Kịch bản giả định độc lạ, cuốn hút" },
@@ -39,6 +38,8 @@ export const IDEA_SUGGESTIONS = [
 export const INITIAL_CONFIG = {
   enabled: true,
   mode: "auto_24_7",
+  productionMode: "continuous_24_7",
+  targetBufferVideos: 7,
   videosPerDay: 1,
   publishSlotsVN: ["19:00", "20:30", "11:15"],
   preferredGenres: [
@@ -55,7 +56,7 @@ export const INITIAL_CONFIG = {
   maxDailyRetries: 3,
   autoCommentAfterPublish: true,
   queue: [],
-  updatedAt: "2026-12-13T19:35:00.000Z",
+  updatedAt: "2026-12-14T05:20:00.000Z",
 };
 
 export const INITIAL_HISTORY = {
@@ -119,6 +120,22 @@ export const INITIAL_HISTORY = {
         "Nếu quy luật này bị lệch thật ngoài đời, bạn sẽ tận dụng giống Tít, cố sửa giống Mây hay cứ kệ như Nút?! Gợi ý quy luật tập sau bên dưới nhé!",
       commentPosted: false,
       createdAt: "2026-12-13T07:45:56.815Z",
+    },
+    {
+      id: "auto-2026-12-15-1797199017307",
+      slug: "s-ra-sao-n-u-b-n-c-th-th-d-i-n-c-m-i-m-i-shorts",
+      title: "Sẽ Ra Sao Nếu Bạn Có Thể Thở Dưới Nước Mãi Mãi? #shorts",
+      genre: "history_weird",
+      source: "script-bank-100",
+      episodeId: "E031",
+      storyPath: "stories/auto-2026-12-15-s-ra-sao-n-u-b-n-c-th-th-d-i-n-c.json",
+      videoId: "SRfG4_jVd5U",
+      scheduledAtUTC: "2026-12-15T12:00:00Z",
+      scheduledAtVN: "2026-12-15T19:00:00+07:00",
+      pendingComment:
+        "Nếu thở dưới nước mãi mãi, bạn đi tìm kho báu Titanic (A) hay xây nhà dưới đáy biển sống luôn (B)? Comment!",
+      commentPosted: false,
+      createdAt: "2026-12-13T21:56:57.307Z",
     },
   ],
 };

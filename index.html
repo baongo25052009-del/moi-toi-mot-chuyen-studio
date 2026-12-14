@@ -6,7 +6,7 @@
     <title>Xưởng Phim Tự Động 24/24 — Mỗi Tối Một Chuyện</title>
     <meta
       name="description"
-      content="Bảng điều khiển dễ hiểu giúp tự động sáng tác kịch bản, dựng hoạt hình Full HD 1080p giọng Ngọc Huyền và tự hẹn lịch đăng YouTube 24/24 cho kênh Mỗi Tối Một Chuyện."
+      content="Bảng điều khiển trực quan giúp theo dõi video đã làm xong, video đang dựng và chạy tự động sản xuất – hẹn lịch đăng YouTube 24/24."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,497 +18,517 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
+    <div class="app-layout">
+      <!-- Fixed Matte Obsidian Sidebar (Desktop) -->
+      <aside class="sidebar" aria-label="Điều hướng chính">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <rect x="7" y="12" width="50" height="40" rx="9" fill="#D64E1B" />
-              <path d="M7 22h50" stroke="#191714" stroke-width="4" />
-              <path d="M19 12l-5 10M33 12l-5 10M47 12l-5 10" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round" />
-              <polygon points="27,29 27,45 43,37" fill="#FAF8F5" />
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <polygon points="8,5 8,19 19,12" fill="#FFFFFF" />
             </svg>
           </div>
-          <div class="brand-copy">
-            <div class="brand-title">Xưởng Phim Tự Động</div>
-            <div class="brand-sub">Kênh YouTube · Mỗi Tối Một Chuyện</div>
-          </div>
-        </div>
-
-        <div class="topbar-actions">
-          <button id="btnRefresh" class="btn btn-secondary btn-sm" type="button" title="Tải lại trạng thái mới nhất">
-            Làm mới
-          </button>
-          <button id="btnConnectionStatus" class="status-chip is-offline" type="button">
-            <span class="dot"></span>
-            <span id="connectionLabel">Chưa kết nối</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main class="shell">
-      <!-- Friendly 15-second setup banner shown only before connecting -->
-      <section id="connectBanner" class="connect-banner" aria-label="Kết nối điều khiển">
-        <div class="connect-banner-copy">
-          <h2>Bật quyền điều khiển từ xa (chỉ làm 1 lần, mất 15 giây)</h2>
-          <p>
-            Bạn đang xem dữ liệu kênh. Kết nối Mã Kết Nối riêng 1 lần duy nhất để bấm tạo video ngay, bật/tắt tự động 24/24 và chỉnh lịch ngay trên trang này — không bao giờ cần mở trang kỹ thuật nữa.
-          </p>
-        </div>
-        <button id="btnBannerConnect" class="btn btn-light btn-lg" type="button">
-          Kết nối ngay
-        </button>
-      </section>
-
-      <section class="hero-header">
-        <div>
-          <h1>Điều khiển làm phim tự động từ A đến Z</h1>
-          <p>
-            Máy tự nghĩ kịch bản mới, lồng tiếng Ngọc Huyền 48kHz, dựng hoạt hình Full HD 1080p, tự kiểm duyệt chất lượng và tự hẹn giờ lên sóng YouTube suốt 24/24.
-          </p>
-        </div>
-        <div class="sync-meta">
-          <span id="syncStatusText">Dữ liệu ảnh chụp kênh</span>
-        </div>
-      </section>
-
-      <!-- Live 24/24 Master Strip -->
-      <section class="master-strip" aria-label="Tóm tắt vận hành 24/24">
-        <div class="master-cell primary-cell">
           <div>
-            <div class="metric-label">Chế độ tự động 24/24</div>
-            <div id="masterAutoLabel" class="metric-value">Đang bật</div>
-            <div id="masterAutoSub" class="metric-sub">Tự kiểm tra & làm bù mỗi 4 tiếng</div>
-          </div>
-          <label class="switch" title="Bật hoặc tạm dừng chế độ tự động 24/24">
-            <input id="toggleMasterAuto" type="checkbox" checked />
-            <span class="switch-track"></span>
-          </label>
-        </div>
-
-        <div class="master-cell">
-          <div class="metric-label">Lượt kiểm tra kế tiếp</div>
-          <div id="nextHeartbeatTimer" class="metric-value tabular">--:--:--</div>
-          <div id="nextHeartbeatSub" class="metric-sub">Giờ Việt Nam (GMT+7)</div>
-        </div>
-
-        <div class="master-cell">
-          <div class="metric-label">Nhịp sản xuất</div>
-          <div id="cadenceValue" class="metric-value">1 video / ngày</div>
-          <div id="cadenceSub" class="metric-sub">Full HD 1080p · Tự sửa khi lỗi</div>
-        </div>
-
-        <div class="master-cell">
-          <div class="metric-label">Kho video trên kênh</div>
-          <div id="videoCountValue" class="metric-value tabular">4 video</div>
-          <div id="videoCountSub" class="metric-sub">1 đang chờ lên sóng</div>
-        </div>
-      </section>
-
-      <!-- Live Active Run Box (automatically visible whenever the bot is making a video) -->
-      <section id="liveProgressBox" class="live-progress-box hidden" aria-live="polite">
-        <div class="live-progress-top">
-          <div class="live-progress-title">
-            <span class="dot pulse"></span>
-            <span id="liveRunHeadline">Máy đang dựng phim hoạt hình...</span>
-          </div>
-          <div class="btn-row">
-            <span id="liveRunElapsed" class="badge badge-accent tabular">Đã chạy 0 phút</span>
-            <button id="btnStopActiveRun" class="btn btn-danger-soft btn-sm" type="button">
-              Dừng lượt này
-            </button>
+            <div class="brand-name">Xưởng Phim 24/24</div>
+            <div class="brand-channel">Mỗi Tối Một Chuyện</div>
           </div>
         </div>
-        <div class="progress-rail" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-          <div id="liveProgressFill" class="progress-fill" style="width: 18%"></div>
-        </div>
-        <div id="liveStepList" class="step-list"></div>
-      </section>
 
-      <!-- Main Navigation Tabs -->
-      <nav class="tabs" role="tablist" aria-label="Khu vực điều khiển">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="studio" type="button">
-          Tạo Video Ngay
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedule" type="button">
-          Lịch 24/24 & Hàng Chờ
-          <span id="badgeQueueCount" class="tab-badge">0</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="videos" type="button">
-          Kho Video YouTube
-          <span id="badgeVideoCount" class="tab-badge">4</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="activity" type="button">
-          Nhật Ký Máy Chạy
-          <span id="badgeRunCount" class="tab-badge">0</span>
-        </button>
-      </nav>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-nav="home" type="button">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Video & Tiến Độ</span>
+            </span>
+            <span id="navVideoCount" class="nav-count">5</span>
+          </button>
 
-      <!-- TAB 1: STUDIO / PRODUCE NOW -->
-      <section id="panel-studio" class="tab-panel active" role="tabpanel">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Bấm làm ngay 1 video hoạt hình 60 giây</h2>
-                <p class="card-desc">
-                  Nhập ý tưởng bạn muốn hoặc bỏ trống để máy tự chọn chủ đề hay nhất, tự dựng Full HD 1080p và tự hẹn giờ vàng YouTube.
-                </p>
-              </div>
-            </div>
+          <button class="nav-item" data-nav="create" type="button">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+              <span>Tạo Video Ngay</span>
+            </span>
+            <span id="navQueueCount" class="nav-count">0</span>
+          </button>
 
-            <form id="formProduceNow" class="stack-md">
-              <div class="field">
-                <label class="field-label" for="inputTopic">
-                  <span>Ý tưởng hoặc câu chuyện (không bắt buộc)</span>
-                  <span class="field-hint">Bỏ trống = máy tự sáng tác</span>
-                </label>
-                <textarea
-                  id="inputTopic"
-                  class="textarea"
-                  placeholder="Ví dụ: Sẽ ra sao nếu mọi đồ vật nhẹ hơn cái cốc bỗng nặng 100 ký trong 10 phút?"
-                ></textarea>
-                <div id="ideaSuggestions" class="suggestions"></div>
-              </div>
+          <button class="nav-item" data-nav="schedule" type="button">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <span>Lịch 24/24 & Máy Chạy</span>
+            </span>
+          </button>
+        </nav>
 
-              <div class="field">
-                <span class="field-label">Chọn thể loại phim</span>
-                <div id="quickGenreGrid" class="genre-grid"></div>
-              </div>
-
-              <div class="grid-equal">
-                <div class="field">
-                  <label class="field-label" for="selectSlot">Giờ đăng YouTube (Giờ VN)</label>
-                  <select id="selectSlot" class="select">
-                    <option value="auto">Tự chọn giờ vàng đẹp nhất</option>
-                    <option value="19:00">19:00 — Giờ cơm tối</option>
-                    <option value="20:30">20:30 — Khung vàng tối</option>
-                    <option value="11:15">11:15 — Giờ nghỉ trưa</option>
-                    <option value="custom">Tự nhập giờ khác...</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label class="field-label" for="selectRenderProfile">Chế độ dựng phim</label>
-                  <select id="selectRenderProfile" class="select">
-                    <option value="balanced_1080p">Full HD 1080p Nhanh (~40 phút)</option>
-                    <option value="ultra_1080p">Full HD 1080p Gốc (~115 phút)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="customSlotWrap" class="field" style="display: none">
-                <label class="field-label" for="inputCustomSlot">Nhập khung giờ Việt Nam (VD: 18:30 hoặc 21:00)</label>
-                <input id="inputCustomSlot" class="input" type="text" placeholder="19:30" pattern="\d{1,2}:\d{2}" />
-              </div>
-
-              <div class="btn-row" style="padding-top: 6px">
-                <button id="btnProduceNow" class="btn btn-primary btn-lg" type="submit">
-                  Bắt đầu làm & hẹn lịch YouTube ngay
-                </button>
-                <button id="btnDryRunNow" class="btn btn-secondary" type="button">
-                  Chỉ viết thử kịch bản
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="stack-lg">
-            <!-- Spotlight next scheduled video -->
-            <div id="spotlightCard" class="spotlight-card"></div>
-
-            <!-- 24/24 Watchdog explanation -->
-            <div class="card">
-              <div class="card-header" style="margin-bottom: 10px">
-                <div>
-                  <h2 class="card-title">Lịch trực 24/24 tự động không nghỉ</h2>
-                  <p class="card-desc">
-                    Máy tự thức dậy 6 lần mỗi ngày theo giờ Việt Nam. Nếu đủ video rồi sẽ nghỉ gọn trong 10 giây; nếu thiếu hoặc hôm trước bị lỗi sẽ tự làm bù ngay.
-                  </p>
-                </div>
-              </div>
-              <div id="heartbeatHoursGrid" class="heartbeat-hours"></div>
-              <div class="btn-row" style="margin-top: 16px">
-                <button id="btnTriggerComments" class="btn btn-secondary btn-sm" type="button">
-                  Kiểm tra & đăng bình luận tương tác ngay
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: 24/24 SCHEDULE & QUEUE -->
-      <section id="panel-schedule" class="tab-panel" role="tabpanel">
-        <div class="grid-2">
-          <!-- Left: Full 24/24 Config Form -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Cài đặt lịch tự động 24/24</h2>
-                <p class="card-desc">
-                  Chỉnh xong bấm Lưu — máy chủ tự áp dụng cho tất cả các ngày về sau mà bạn không cần đụng tay nữa.
-                </p>
-              </div>
-            </div>
-
-            <div class="stack-md">
-              <div class="setting-row">
-                <div>
-                  <div class="setting-title">Chạy tự động 24/24 không dừng</div>
-                  <div class="setting-sub">Tự tạo phim mới mỗi ngày, tự sửa lỗi và tự hẹn giờ đăng YouTube</div>
-                </div>
-                <label class="switch">
-                  <input id="cfgEnabled" type="checkbox" checked />
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-
-              <div class="field">
-                <span class="field-label">Số lượng video tự làm mỗi ngày</span>
-                <div id="videosPerDayGroup" class="radio-group">
-                  <button type="button" class="radio-card selected" data-vpd="1">
-                    <strong>1 video / ngày</strong>
-                    <span>Ổn định nhất · đủ miễn phí cả tháng</span>
-                  </button>
-                  <button type="button" class="radio-card" data-vpd="2">
-                    <strong>2 video / ngày</strong>
-                    <span>Ra đều sáng + tối mỗi ngày</span>
-                  </button>
-                  <button type="button" class="radio-card" data-vpd="3">
-                    <strong>3 video / ngày</strong>
-                    <span>Tốc độ cao (tốn nhiều giờ máy)</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="field">
-                <span class="field-label">
-                  <span>Khung giờ vàng tự hẹn lịch (Giờ Việt Nam)</span>
-                  <span class="field-hint">Áp dụng theo thứ tự khi làm nhiều video/ngày</span>
-                </span>
-                <div id="cfgSlotList" class="slot-list"></div>
-                <div class="btn-row" style="margin-top: 6px">
-                  <input id="inputAddSlot" class="input" type="time" value="21:00" style="max-width: 150px" />
-                  <button id="btnAddSlot" class="btn btn-secondary btn-sm" type="button">
-                    + Thêm khung giờ
-                  </button>
-                </div>
-              </div>
-
-              <div class="field">
-                <span class="field-label">
-                  <span>Các chủ đề máy được phép xoay vòng</span>
-                  <span class="field-hint">Bấm để bật hoặc tắt từng chủ đề</span>
-                </span>
-                <div id="cfgGenreGrid" class="genre-grid"></div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="cfgRenderProfile">Chế độ dựng phim mặc định 24/24</label>
-                <select id="cfgRenderProfile" class="select">
-                  <option value="balanced_1080p">Full HD 1080p Nhanh (~40 phút/video — chạy 24/24 không hết hạn mức)</option>
-                  <option value="ultra_1080p">Full HD 1080p Gốc (~115 phút/video — nặng gấp đôi)</option>
-                </select>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-title">Tự làm lại nếu gặp lỗi mạng hoặc lỗi AI</div>
-                  <div class="setting-sub">Lượt kiểm tra 4 tiếng sau thấy hôm nay chưa đủ video sẽ tự chạy lại</div>
-                </div>
-                <label class="switch">
-                  <input id="cfgAutoRetry" type="checkbox" checked />
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-title">Tự đăng bình luận kéo tương tác sau khi công khai</div>
-                  <div class="setting-sub">Tự kiểm tra mỗi 2 tiếng để thả bình luận đầu tiên ngay khi video lên sóng</div>
-                </div>
-                <label class="switch">
-                  <input id="cfgAutoComment" type="checkbox" checked />
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-
-              <div class="btn-row" style="padding-top: 8px">
-                <button id="btnSaveConfig" class="btn btn-primary btn-lg" type="button">
-                  Lưu cài đặt tự động 24/24
-                </button>
-              </div>
+        <div class="sidebar-footer">
+          <div class="bot-pill">
+            <span id="sidebarDot" class="live-dot on"></span>
+            <div style="min-width: 0">
+              <div id="sidebarBotState" class="bot-pill-title">Tự động 24/24: Bật</div>
+              <div id="sidebarBotSub" class="bot-pill-sub tabular">Lượt kế tiếp: --:--:--</div>
             </div>
           </div>
 
-          <!-- Right: Idea Queue -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Hàng chờ ý tưởng (Sổ tay tự làm dần)</h2>
-                <p class="card-desc">
-                  Ghi sẵn nhiều ý tưởng vào đây. Đến giờ tự động, máy sẽ tự lấy từng ý tưởng ra làm phim, đánh dấu xong rồi sang ý tiếp theo. Hết danh sách máy lại tự nghĩ ý mới.
-                </p>
-              </div>
-            </div>
-
-            <form id="formAddQueue" class="stack-md" style="margin-bottom: 20px">
-              <div class="field">
-                <label class="field-label" for="queueTopicInput">Thêm ý tưởng mới vào hàng chờ</label>
-                <textarea
-                  id="queueTopicInput"
-                  class="textarea"
-                  style="min-height: 70px"
-                  placeholder="Ví dụ: Sẽ ra sao nếu ai nói dối thì bóng của họ tự bỏ đi chỗ khác?"
-                  required
-                ></textarea>
-              </div>
-
-              <div class="grid-equal">
-                <div class="field">
-                  <label class="field-label" for="queueGenreSelect">Thể loại</label>
-                  <select id="queueGenreSelect" class="select"></select>
-                </div>
-                <div class="field">
-                  <label class="field-label" for="queuePrioritySelect">Mức ưu tiên</label>
-                  <select id="queuePrioritySelect" class="select">
-                    <option value="normal">Làm theo lượt lịch hàng ngày</option>
-                    <option value="now">Ưu tiên làm ở lượt kiểm tra gần nhất</option>
-                  </select>
-                </div>
-              </div>
-
-              <button id="btnAddQueue" class="btn btn-dark" type="submit">
-                + Thêm vào hàng chờ tự động
-              </button>
-            </form>
-
-            <div id="queueList" class="queue-list"></div>
-          </div>
+          <button id="btnSidebarConnect" class="sidebar-btn" type="button">
+            <span id="sidebarConnText">Kết nối điều khiển</span>
+          </button>
+          <button id="btnPhoneLink" class="sidebar-btn hidden" type="button">
+            Mở nhanh trên điện thoại
+          </button>
         </div>
-      </section>
+      </aside>
 
-      <!-- TAB 3: VIDEO LIBRARY -->
-      <section id="panel-videos" class="tab-panel" role="tabpanel">
-        <div class="filter-bar">
-          <div class="filter-pills">
-            <button class="genre-pill selected" data-vfilter="all" type="button">Tất cả video</button>
-            <button class="genre-pill" data-vfilter="scheduled" type="button">Đang hẹn giờ</button>
-            <button class="genre-pill" data-vfilter="published" type="button">Đã công khai</button>
+      <!-- Main Stage -->
+      <div class="main-wrap">
+        <header class="topbar">
+          <div class="topbar-title-group">
+            <h1 id="topbarTitle" class="topbar-title">Danh sách video & tiến độ 24/24</h1>
+            <div id="topbarSub" class="topbar-sub">Xem ngay video nào đã làm xong, video nào đang dựng và video nào đã đăng YouTube</div>
           </div>
-          <a
-            href="https://studio.youtube.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-secondary btn-sm"
-          >
-            Mở YouTube Studio
-          </a>
-        </div>
-        <div id="videoGrid" class="video-grid"></div>
-      </section>
+          <div class="topbar-actions">
+            <button id="btnRefresh" class="btn btn-white btn-sm" type="button">Làm mới</button>
+            <button id="btnQuickJumpCreate" class="btn btn-red btn-sm" type="button">+ Làm video ngay</button>
+          </div>
+        </header>
 
-      <!-- TAB 4: SERVER ACTIVITY LOGS -->
-      <section id="panel-activity" class="tab-panel" role="tabpanel">
-        <div class="card">
-          <div class="card-header">
+        <main class="content">
+          <!-- Connection Banner (only when not linked yet) -->
+          <section id="connectBanner" class="connect-strip">
             <div>
-              <h2 class="card-title">Lịch sử hoạt động của máy làm phim</h2>
-              <p class="card-desc">
-                Mọi lượt tự kiểm tra 24/24, dựng phim, hủy lịch và tự đăng bình luận đều hiển thị rõ bằng tiếng Việt dễ hiểu.
+              <h2>Kết nối quyền điều khiển (chỉ làm 1 lần, 15 giây)</h2>
+              <p>
+                Kết nối xong là trang tự cập nhật trực tiếp mỗi 15 giây, bấm tạo video ngay và bật/tắt 24/24 ngay tại đây.
               </p>
             </div>
-            <button id="btnRefreshActivity" class="btn btn-secondary btn-sm" type="button">
-              Cập nhật ngay
-            </button>
-          </div>
-          <div id="runList" class="run-list"></div>
-        </div>
-      </section>
+            <button id="btnBannerConnect" class="btn btn-red" type="button">Kết nối ngay</button>
+          </section>
 
-      <footer class="footer-note">
-        <span>Xưởng Phim Tự Động 24/24 · Giọng Ngọc Huyền 48kHz · Chuẩn dọc Full HD 1080×1920</span>
-        <div class="btn-row">
-          <button id="btnPhoneLink" class="btn btn-ghost btn-sm" type="button" style="display: none">
-            Chuyển nhanh sang điện thoại
-          </button>
-          <button id="btnManageConn" class="btn btn-ghost btn-sm" type="button">
-            Cài đặt kết nối
-          </button>
-        </div>
-      </footer>
-    </main>
+          <!-- LIVE RENDER BANNER (Always pinned at top whenever the bot is currently making a video!) -->
+          <section id="activeRenderCard" class="active-render-card hidden" aria-live="polite">
+            <div class="active-render-top">
+              <div>
+                <div class="active-render-heading">
+                  <span class="live-dot busy"></span>
+                  <span id="activeRenderTitle">Máy đang sản xuất video Full HD 1080p...</span>
+                </div>
+                <div id="activeRenderSub" class="active-render-sub">Đang kiểm tra từng bước sản xuất</div>
+              </div>
+              <div class="btn-row">
+                <span id="activeRenderElapsed" class="badge badge-amber tabular">Đã chạy 0 phút</span>
+                <button id="btnStopActiveRun" class="btn btn-danger-outline btn-sm" type="button">Dừng lượt này</button>
+              </div>
+            </div>
+            <div class="dark-rail">
+              <div id="activeRenderFill" class="dark-rail-fill" style="width: 20%"></div>
+            </div>
+            <div id="activeStageChips" class="stage-chips"></div>
+          </section>
 
-    <!-- MODAL 1: Friendly 15-Second Connection Wizard -->
+          <!-- ==================== VIEW 1: HOME & ALL VIDEOS ==================== -->
+          <section id="view-home" class="view active">
+            <!-- 3 High-Contrast KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-card-row">
+                  <span class="kpi-label">CHẾ ĐỘ CHẠY 24/24</span>
+                  <label class="switch" title="Bật/tắt tự động 24/24">
+                    <input id="toggleMasterAuto" type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div id="kpiAutoValue" class="kpi-value green">ĐANG CHẠY 24/24</div>
+                <div id="kpiAutoSub" class="kpi-sub tabular">Lượt tự kiểm tra kế tiếp: --:--:--</div>
+              </div>
+
+              <div class="kpi-card">
+                <span class="kpi-label">ĐÃ LÀM XONG · CHỜ LÊN SÓNG</span>
+                <div id="kpiDoneCount" class="kpi-value green tabular">2 video xong</div>
+                <div id="kpiDoneSub" class="kpi-sub">Đã dựng 1080p & tải lên YouTube, tự mở đúng giờ</div>
+              </div>
+
+              <div class="kpi-card">
+                <span class="kpi-label">ĐÃ ĐĂNG CÔNG KHAI YOUTUBE</span>
+                <div id="kpiPubCount" class="kpi-value blue tabular">3 video</div>
+                <div id="kpiPubSub" class="kpi-sub">Tổng cộng 5 video đã hoàn thành trên kênh</div>
+              </div>
+            </div>
+
+            <!-- SECTION A: DONE & SCHEDULED VIDEOS (IMPOSSIBLE TO MISS!) -->
+            <section class="section-block">
+              <div class="section-head">
+                <h2 class="section-title">
+                  <span>✅ Video đã làm xong — chờ tự đăng lên YouTube</span>
+                  <span id="countDoneBadge" class="section-count green tabular">2</span>
+                </h2>
+                <a href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-sm">
+                  Mở YouTube Studio
+                </a>
+              </div>
+              <div id="doneScheduledList" class="done-list"></div>
+            </section>
+
+            <!-- SECTION B: PUBLISHED PUBLIC YOUTUBE VIDEOS -->
+            <section class="section-block">
+              <div class="section-head">
+                <h2 class="section-title">
+                  <span>📺 Video đã đăng công khai trên YouTube</span>
+                  <span id="countPubBadge" class="section-count blue tabular">3</span>
+                </h2>
+              </div>
+              <div id="publishedGrid" class="published-grid"></div>
+            </section>
+
+            <!-- SECTION C: RECENT RUN ACTIVITY -->
+            <section class="section-block">
+              <div class="section-head">
+                <h2 class="section-title">⏱ Trạng thái máy chạy gần nhất</h2>
+                <button id="btnViewAllRuns" class="btn btn-soft btn-sm" type="button">Xem lịch 24/24 & tất cả nhật ký</button>
+              </div>
+              <div id="homeRunList" class="list-stack"></div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW 2: CREATE VIDEO & IDEA QUEUE ==================== -->
+          <section id="view-create" class="view">
+            <div class="grid-2">
+              <div class="card">
+                <h2 class="card-title">Bấm làm ngay 1 video hoạt hình 60 giây</h2>
+                <p class="card-desc">
+                  Nhập ý tưởng riêng hoặc bỏ trống để máy tự chọn chủ đề hay nhất, tự lồng tiếng Ngọc Huyền, dựng Full HD 1080p và tự hẹn lịch YouTube.
+                </p>
+
+                <form id="formProduceNow" class="stack-md">
+                  <div class="field">
+                    <label class="field-label" for="inputTopic">
+                      <span>Ý tưởng video (không bắt buộc)</span>
+                      <span class="field-hint">Bỏ trống = máy tự nghĩ</span>
+                    </label>
+                    <textarea
+                      id="inputTopic"
+                      class="textarea"
+                      placeholder="Ví dụ: Sẽ ra sao nếu mọi đồ vật nhẹ hơn cái cốc bỗng nặng 100 ký trong 10 phút?"
+                    ></textarea>
+                    <div id="ideaSuggestions" class="chips-wrap"></div>
+                  </div>
+
+                  <div class="field">
+                    <span class="field-label">Chọn thể loại phim</span>
+                    <div id="quickGenreGrid" class="chips-wrap"></div>
+                  </div>
+
+                  <div class="grid-equal">
+                    <div class="field">
+                      <label class="field-label" for="selectSlot">Giờ đăng YouTube (Giờ VN)</label>
+                      <select id="selectSlot" class="select">
+                        <option value="auto">Tự chọn giờ vàng đẹp nhất</option>
+                        <option value="19:00">19:00 — Giờ cơm tối</option>
+                        <option value="20:30">20:30 — Khung vàng tối</option>
+                        <option value="11:15">11:15 — Giờ nghỉ trưa</option>
+                        <option value="custom">Tự nhập giờ khác...</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="selectRenderProfile">Tốc độ dựng phim</label>
+                      <select id="selectRenderProfile" class="select">
+                        <option value="balanced_1080p">Full HD 1080p Nhanh (khuyên dùng)</option>
+                        <option value="ultra_1080p">Full HD 1080p Gốc (chậm gấp đôi)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="customSlotWrap" class="field hidden">
+                    <label class="field-label" for="inputCustomSlot">Nhập giờ Việt Nam (VD: 19:30 hoặc 21:00)</label>
+                    <input id="inputCustomSlot" class="input" type="text" placeholder="19:30" />
+                  </div>
+
+                  <div class="btn-row" style="padding-top: 4px">
+                    <button id="btnProduceNow" class="btn btn-red btn-lg" type="submit">
+                      Bắt đầu làm & hẹn lịch YouTube ngay
+                    </button>
+                    <button id="btnDryRunNow" class="btn btn-soft" type="button">
+                      Chỉ viết thử kịch bản
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Idea Queue -->
+              <div class="card">
+                <h2 class="card-title">Hàng chờ ý tưởng (Máy tự làm dần 24/24)</h2>
+                <p class="card-desc">
+                  Ghi sẵn bao nhiêu ý tưởng tùy thích. Máy 24/24 sẽ tự lấy từng ý tưởng ra làm video, đánh dấu xong rồi tự chuyển sang ý tiếp theo.
+                </p>
+
+                <form id="formAddQueue" class="stack-md" style="margin-bottom: 18px">
+                  <div class="field">
+                    <label class="field-label" for="queueTopicInput">Thêm ý tưởng mới</label>
+                    <textarea
+                      id="queueTopicInput"
+                      class="textarea"
+                      style="min-height: 76px"
+                      placeholder="Ví dụ: Sẽ ra sao nếu ai nói dối thì bóng của họ tự bỏ đi chỗ khác?"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="grid-equal">
+                    <div class="field">
+                      <label class="field-label" for="queueGenreSelect">Thể loại</label>
+                      <select id="queueGenreSelect" class="select"></select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="queuePrioritySelect">Ưu tiên</label>
+                      <select id="queuePrioritySelect" class="select">
+                        <option value="normal">Làm theo thứ tự</option>
+                        <option value="now">Làm ngay ở lượt kế tiếp</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <button id="btnAddQueue" class="btn btn-dark" type="submit">+ Thêm vào hàng chờ 24/24</button>
+                </form>
+
+                <div id="queueList" class="list-stack"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 3: 24/24 SCHEDULE & LOGS ==================== -->
+          <section id="view-schedule" class="view">
+            <div class="grid-2">
+              <div class="card">
+                <h2 class="card-title">Cài đặt chạy tự động 24/24</h2>
+                <p class="card-desc">
+                  Chọn xong bấm Lưu — máy chủ tự chạy liên tục suốt ngày đêm, tự làm bù khi lỗi và tự hẹn lịch lên sóng YouTube.
+                </p>
+
+                <div class="stack-md">
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-title">Bật chế độ tự động 24/24</div>
+                      <div class="setting-sub">Máy tự thức dậy mỗi 3 tiếng để sản xuất video mới không nghỉ</div>
+                    </div>
+                    <label class="switch">
+                      <input id="cfgEnabled" type="checkbox" checked />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="field">
+                    <span class="field-label">Kiểu chạy 24/24</span>
+                    <div id="productionModeGrid" class="mode-grid">
+                      <button type="button" class="mode-card selected" data-pmode="continuous_24_7">
+                        <strong>Chạy liên tục 24/24 (Khuyên dùng)</strong>
+                        <span>Xong video này tự làm tiếp video ngày kế tiếp đến khi đầy kho dự trữ</span>
+                      </button>
+                      <button type="button" class="mode-card" data-pmode="daily_quota">
+                        <strong>Giới hạn theo từng ngày</strong>
+                        <span>Chỉ làm đúng số video đặt cho hôm nay rồi nghỉ đợi sang ngày mai</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="bufferConfigWrap" class="field">
+                    <span class="field-label">Số video hẹn sẵn liên tục trên YouTube</span>
+                    <div id="bufferGrid" class="buffer-grid">
+                      <button type="button" class="buffer-btn" data-buf="3">
+                        <strong>3 video</strong>
+                        <span>Dự trữ 3 ngày</span>
+                      </button>
+                      <button type="button" class="buffer-btn selected" data-buf="7">
+                        <strong>7 video</strong>
+                        <span>Đủ cả 1 tuần</span>
+                      </button>
+                      <button type="button" class="buffer-btn" data-buf="14">
+                        <strong>14 video</strong>
+                        <span>Đủ 2 tuần</span>
+                      </button>
+                      <button type="button" class="buffer-btn" data-buf="999">
+                        <strong>Liên tục ∞</strong>
+                        <span>Không bao giờ dừng</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="dailyQuotaWrap" class="field hidden">
+                    <span class="field-label">Số lượng video mỗi ngày</span>
+                    <div id="vpdGrid" class="buffer-grid" style="grid-template-columns: repeat(3, 1fr)">
+                      <button type="button" class="buffer-btn selected" data-vpd="1">
+                        <strong>1 video/ngày</strong>
+                        <span>Bền nhất</span>
+                      </button>
+                      <button type="button" class="buffer-btn" data-vpd="2">
+                        <strong>2 video/ngày</strong>
+                        <span>Sáng + tối</span>
+                      </button>
+                      <button type="button" class="buffer-btn" data-vpd="3">
+                        <strong>3 video/ngày</strong>
+                        <span>Tốc độ cao</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <span class="field-label">Khung giờ vàng đăng YouTube (Giờ VN)</span>
+                    <div id="cfgSlotList" class="chips-wrap"></div>
+                    <div class="btn-row" style="margin-top: 6px">
+                      <input id="inputAddSlot" class="input" type="time" value="21:00" style="max-width: 150px" />
+                      <button id="btnAddSlot" class="btn btn-soft btn-sm" type="button">+ Thêm khung giờ</button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <span class="field-label">Chủ đề máy được phép xoay vòng</span>
+                    <div id="cfgGenreGrid" class="chips-wrap"></div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="cfgRenderProfile">Chế độ dựng phim mặc định</label>
+                    <select id="cfgRenderProfile" class="select">
+                      <option value="balanced_1080p">Full HD 1080p Nhanh (khuyên dùng cho 24/24)</option>
+                      <option value="ultra_1080p">Full HD 1080p Gốc (nặng gấp đôi)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-title">Tự đăng bình luận kéo tương tác sau khi công khai</div>
+                      <div class="setting-sub">Máy tự kiểm tra mỗi 2 tiếng để thả bình luận ngay khi video lên sóng</div>
+                    </div>
+                    <label class="switch">
+                      <input id="cfgAutoComment" type="checkbox" checked />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="btn-row" style="padding-top: 6px">
+                    <button id="btnSaveConfig" class="btn btn-green btn-lg" type="button">
+                      Lưu cài đặt tự động 24/24
+                    </button>
+                    <button id="btnTriggerComments" class="btn btn-soft" type="button">
+                      Kiểm tra bình luận ngay
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: 8x/day 24/24 Schedule + Full Activity History -->
+              <div class="stack-lg">
+                <div class="card">
+                  <h2 class="card-title">8 khung giờ tự kiểm tra 24/24 mỗi ngày</h2>
+                  <p class="card-desc">
+                    Cứ 3 tiếng một lần (phút :17 tránh nghẽn mạng), máy tự dậy kiểm tra kho video chờ. Thiếu là tự sản xuất tiếp ngay!
+                  </p>
+                  <div id="heartbeatHoursGrid" class="hour-grid"></div>
+                </div>
+
+                <div class="card">
+                  <div class="section-head" style="margin-bottom: 12px">
+                    <h2 class="card-title" style="margin: 0">Toàn bộ nhật ký máy chạy</h2>
+                    <button id="btnRefreshActivity" class="btn btn-soft btn-sm" type="button">Cập nhật</button>
+                  </div>
+                  <div id="fullRunList" class="list-stack"></div>
+                </div>
+
+                <div class="card">
+                  <h2 class="card-title">Kết nối & chuyển thiết bị</h2>
+                  <p class="card-desc">Đổi Mã Kết Nối hoặc tạo đường dẫn mở nhanh trên điện thoại khác.</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-soft btn-sm" data-open-connect>Quản lý Mã Kết Nối</button>
+                    <button id="btnSchedulePhoneLink" type="button" class="btn btn-white btn-sm hidden">Mở nhanh trên điện thoại</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom App Bar -->
+    <nav class="mobile-nav" aria-label="Điều hướng điện thoại">
+      <button class="mobile-nav-btn active" data-nav="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="3" />
+          <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Video</span>
+      </button>
+      <button class="mobile-nav-btn" data-nav="create" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <span>Tạo mới</span>
+      </button>
+      <button class="mobile-nav-btn" data-nav="schedule" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+        <span>Lịch 24/24</span>
+      </button>
+    </nav>
+
+    <!-- MODAL 1: 15-Second Connection Wizard -->
     <div id="modalConnect" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
       <div class="modal">
         <div class="modal-head">
           <div>
-            <h3 id="connectModalTitle">Kết nối với máy làm phim tự động</h3>
-            <p>Chỉ cần làm đúng 1 lần duy nhất trên máy này. Mã chỉ lưu trên trình duyệt của bạn.</p>
+            <h3 id="connectModalTitle">Kết nối điều khiển máy làm phim</h3>
+            <p>Chỉ làm 1 lần trên trình duyệt này. Mã chỉ lưu trên máy của bạn.</p>
           </div>
           <button class="modal-close" type="button" data-close-modal="modalConnect" aria-label="Đóng">×</button>
         </div>
 
-        <div class="guide-steps">
-          <div class="guide-step">
-            <span class="step-num">1</span>
-            <div>
-              <strong>Bấm nút dưới để mở trang cấp Mã Kết Nối (đã tích sẵn mọi quyền)</strong>
-              <p style="margin-bottom: 10px">
-                Nếu trang yêu cầu đăng nhập, hãy đăng nhập tài khoản đang giữ bot của bạn. Ở mục thời hạn (Expiration), nên chọn <b>No expiration</b> để dùng mãi mãi không phải kết nối lại.
-              </p>
-              <a
-                id="linkCreateToken"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary btn-sm"
-              >
-                Mở trang lấy Mã Kết Nối (1 chạm)
-              </a>
-            </div>
+        <div class="step-box">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Bấm nút dưới để mở trang lấy Mã Kết Nối (đã tích sẵn mọi quyền)</strong>
+            <p style="margin-bottom: 10px">
+              Ở mục <b>Expiration</b>, chọn <b>No expiration</b> để dùng mãi mãi không cần kết nối lại.
+            </p>
+            <a id="linkCreateToken" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-red btn-sm">
+              Mở trang lấy Mã Kết Nối (1 chạm)
+            </a>
           </div>
+        </div>
 
-          <div class="guide-step">
-            <span class="step-num">2</span>
-            <div>
-              <strong>Kéo xuống cuối trang vừa mở -> bấm nút xanh "Generate token"</strong>
-              <p>Sau đó bấm biểu tượng sao chép đoạn mã vừa hiện ra (bắt đầu bằng <code>ghp_...</code>).</p>
-            </div>
+        <div class="step-box">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Kéo xuống cuối trang → bấm nút xanh "Generate token"</strong>
+            <p>Bấm sao chép đoạn mã hiện ra (bắt đầu bằng <code>ghp_...</code>).</p>
           </div>
+        </div>
 
-          <div class="guide-step">
-            <span class="step-num">3</span>
-            <div>
-              <strong>Dán Mã Kết Nối vào ô dưới và bấm Kích hoạt</strong>
-              <form id="formConnectToken" class="stack-md" style="margin-top: 10px">
-                <input
-                  id="inputAccessToken"
-                  class="input"
-                  type="password"
-                  placeholder="Dán mã ghp_... vào đây"
-                  autocomplete="off"
-                  required
-                />
-                <div class="btn-row">
-                  <button id="btnVerifyToken" class="btn btn-dark" type="submit">
-                    Kết nối & kích hoạt ngay
-                  </button>
-                  <button id="btnDisconnect" class="btn btn-danger-soft btn-sm" type="button" style="display: none">
-                    Ngắt kết nối máy này
-                  </button>
-                </div>
-              </form>
-            </div>
+        <div class="step-box">
+          <span class="step-num">3</span>
+          <div style="width: 100%">
+            <strong>Dán mã vào đây và bấm Kích hoạt</strong>
+            <form id="formConnectToken" class="stack-md" style="margin-top: 10px">
+              <input id="inputAccessToken" class="input" type="password" placeholder="Dán mã ghp_... vào đây" autocomplete="off" required />
+              <div class="btn-row">
+                <button id="btnVerifyToken" class="btn btn-dark" type="submit">Kết nối & kích hoạt ngay</button>
+                <button id="btnDisconnect" class="btn btn-danger-outline btn-sm hidden" type="button">Ngắt kết nối</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL 2: Story Script Reader -->
+    <!-- MODAL 2: Script Reader -->
     <div id="modalScript" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scriptModalTitle">
       <div class="modal modal-wide">
         <div class="modal-head">
@@ -527,35 +547,33 @@
       <div class="modal" style="max-width: 440px">
         <div class="modal-head">
           <div>
-            <h3 id="confirmTitle">Xác nhận hủy lịch video?</h3>
-            <p id="confirmBody">Video đang hẹn giờ sẽ bị gỡ khỏi YouTube và khỏi danh sách kênh.</p>
+            <h3 id="confirmTitle">Hủy lịch video này?</h3>
+            <p id="confirmBody">Video đang chờ lên sóng sẽ bị gỡ khỏi YouTube.</p>
           </div>
           <button class="modal-close" type="button" data-close-modal="modalConfirm" aria-label="Đóng">×</button>
         </div>
         <div class="btn-row" style="justify-content: flex-end">
-          <button class="btn btn-secondary" type="button" data-close-modal="modalConfirm">Quay lại</button>
-          <button id="btnConfirmProceed" class="btn btn-danger-soft" type="button">Xác nhận hủy lịch</button>
+          <button class="btn btn-soft" type="button" data-close-modal="modalConfirm">Quay lại</button>
+          <button id="btnConfirmProceed" class="btn btn-red" type="button">Xác nhận hủy lịch</button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL 4: Quick Phone Transfer -->
+    <!-- MODAL 4: Mobile Quick Transfer -->
     <div id="modalPhone" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="phoneTitle">
-      <div class="modal" style="max-width: 480px">
+      <div class="modal" style="max-width: 460px">
         <div class="modal-head">
           <div>
             <h3 id="phoneTitle">Mở nhanh trên điện thoại</h3>
-            <p>Sao chép đường dẫn riêng dưới đây gửi qua Zalo/Tin nhắn cho chính bạn. Bấm vào trên điện thoại là tự đăng nhập ngay, không cần nhập lại mã.</p>
+            <p>Sao chép đường dẫn riêng gửi qua Zalo cho chính bạn. Bấm vào trên điện thoại là tự kết nối ngay.</p>
           </div>
           <button class="modal-close" type="button" data-close-modal="modalPhone" aria-label="Đóng">×</button>
         </div>
         <div class="stack-md">
-          <p class="field-hint" style="color: var(--danger); font-weight: 600; margin: 0">
-            Lưu ý: Đường dẫn này có chứa quyền điều khiển kênh, tuyệt đối không gửi cho người lạ.
+          <p class="field-hint" style="color: var(--red); font-weight: 700; margin: 0">
+            Lưu ý: Không gửi đường dẫn này cho người lạ vì có chứa quyền điều khiển kênh.
           </p>
-          <button id="btnCopyPhoneLink" class="btn btn-primary" type="button">
-            Sao chép đường dẫn mở nhanh
-          </button>
+          <button id="btnCopyPhoneLink" class="btn btn-red" type="button">Sao chép đường dẫn mở nhanh</button>
         </div>
       </div>
     </div>
