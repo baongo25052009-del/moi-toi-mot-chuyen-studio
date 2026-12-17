@@ -1,6 +1,6 @@
 // Dữ liệu ảnh chụp kênh mới nhất (chỉ chứa thông tin công khai của kênh, không chứa mật khẩu hay khóa bí mật)
 
-export const REPO_OWNER = "ngongogiabao11-commits";
+export const REPO_OWNER = "baongo25052009-del";
 export const REPO_NAME = "moi-toi-mot-chuyen-bot";
 export const AUTOPILOT_WORKFLOW_FILE = "daily-youtube-autopilot.yml";
 export const ENGAGEMENT_WORKFLOW_FILE = "post-publish-engagement.yml";
