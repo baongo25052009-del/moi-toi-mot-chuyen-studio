@@ -39,9 +39,9 @@ export const INITIAL_CONFIG = {
   enabled: true,
   mode: "auto_24_7",
   productionMode: "continuous_24_7",
-  targetBufferVideos: 7,
-  videosPerDay: 1,
-  publishSlotsVN: ["19:00", "20:30", "11:15"],
+  targetBufferVideos: 14,
+  videosPerDay: 2,
+  publishSlotsVN: ["11:15", "20:30"],
   preferredGenres: [
     "rule_bent",
     "history_weird",
@@ -56,7 +56,7 @@ export const INITIAL_CONFIG = {
   maxDailyRetries: 3,
   autoCommentAfterPublish: true,
   queue: [],
-  updatedAt: "2026-12-14T05:20:00.000Z",
+  updatedAt: "2026-12-22T05:45:00.000Z",
 };
 
 export const INITIAL_HISTORY = {
