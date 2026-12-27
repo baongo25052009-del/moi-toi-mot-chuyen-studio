@@ -1,16 +1,22 @@
-// Cầu nối HTTPS trực tiếp từ trình duyệt tới máy chủ tự động hóa (GitHub REST API)
-// Mã kết nối chỉ lưu trên thiết bị của bạn (localStorage), không gửi đi bất kỳ máy chủ trung gian nào.
+// Cầu nối trực tiếp giữa trang web và công cụ làm video tự động.
+// - Khi chưa nhập mã khóa: vẫn đọc dữ liệu công khai mới nhất của kênh để bạn xem đầy đủ mọi video & cài đặt.
+// - Khi đã nhập mã khóa: mã chỉ lưu trên thiết bị của bạn, không gửi tới bất kỳ bên thứ ba nào.
 
 import {
   REPO_OWNER,
   REPO_NAME,
   AUTOPILOT_WORKFLOW_FILE,
   ENGAGEMENT_WORKFLOW_FILE,
+  EVOLUTION_WORKFLOW_FILE,
   INITIAL_CONFIG,
   INITIAL_HISTORY,
+  INITIAL_HEAL_LOG,
+  INITIAL_EVOLUTION_BRIEFS,
+  INITIAL_EVOLUTION_LOG,
 } from "./snapshot.js";
 
 const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
+const RAW_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main`;
 const TOKEN_STORAGE_KEY = "mtmc_studio_access_code_v1";
 
 export function getSavedToken() {
@@ -34,11 +40,10 @@ export function saveToken(token) {
 }
 
 export function getTokenCreationUrl() {
-  const desc = encodeURIComponent("Xuong Phim Tu Dong - Moi Toi Mot Chuyen");
+  const desc = encodeURIComponent("Quan ly kenh Moi Toi Mot Chuyen");
   return `https://github.com/settings/tokens/new?description=${desc}&scopes=repo,workflow`;
 }
 
-// UTF-8 safe Base64 helpers (handles Vietnamese diacritics accurately)
 function decodeBase64Utf8(b64) {
   const clean = b64.replace(/\s+/g, "");
   const bin = atob(clean);
@@ -55,6 +60,26 @@ function encodeBase64Utf8(str) {
     bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
   return btoa(bin);
+}
+
+function friendlyApiError(status, raw) {
+  if (status === 401) {
+    return "Mã khóa không đúng hoặc đã hết hạn. Bạn hãy tạo mã mới (chọn mục Không hết hạn).";
+  }
+  if (status === 403) {
+    if (/rate limit/i.test(raw)) return "Đang kiểm tra quá nhanh, bạn đợi khoảng 1 phút rồi thử lại nhé.";
+    return "Mã khóa chưa đủ quyền. Khi tạo mã, bạn giữ nguyên 2 ô đã tích sẵn (repo và workflow).";
+  }
+  if (status === 404) {
+    return "Không tìm thấy kênh làm video. Kiểm tra lại xem bạn đã đăng nhập đúng tài khoản chưa.";
+  }
+  if (status === 409) {
+    return "Cài đặt vừa được cập nhật nơi khác. Trang đang tải lại bản mới nhất...";
+  }
+  if (status === 422) {
+    return `Chưa gửi được lệnh (${raw}). Bạn kiểm tra lại thông tin vừa nhập nhé.`;
+  }
+  return `Chưa kết nối được (${status}). Bạn thử bấm Làm mới sau ít giây nhé.`;
 }
 
 async function apiFetch(path, token, opts = {}) {
@@ -94,24 +119,33 @@ async function apiFetch(path, token, opts = {}) {
   return data;
 }
 
-function friendlyApiError(status, raw) {
-  if (status === 401) {
-    return "Mã kết nối không đúng hoặc đã hết hạn. Vui lòng tạo lại mã mới (chọn Không hết hạn).";
+async function fetchPublicJson(filePath, fallback) {
+  try {
+    const resp = await fetch(`${RAW_BASE}/${filePath}?t=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) return fallback;
+    return await resp.json();
+  } catch {
+    return fallback;
   }
-  if (status === 403) {
-    if (/rate limit/i.test(raw)) return "Đang hỏi máy chủ quá nhanh, vui lòng đợi 1 phút rồi tải lại.";
-    return "Mã kết nối chưa đủ quyền điều khiển. Hãy chắc chắn đã giữ nguyên 2 dấu tích mặc định (repo và workflow) khi tạo mã.";
-  }
-  if (status === 404) {
-    return "Không tìm thấy xưởng phim — hãy kiểm tra bạn đang đăng nhập đúng tài khoản sở hữu kênh.";
-  }
-  if (status === 409) {
-    return "Cấu hình vừa được máy chủ cập nhật song song. Đang đồng bộ lại dữ liệu mới nhất...";
-  }
-  if (status === 422) {
-    return `Máy chủ từ chối lệnh gửi lên (${raw}). Hãy kiểm tra lại thông tin nhập vào.`;
-  }
-  return `Không kết nối được máy chủ (${status}): ${raw}`;
+}
+
+export async function fetchPublicState() {
+  const [config, history, healLog, briefs, evolutionLog] = await Promise.all([
+    fetchPublicJson("state/studio-config.json", INITIAL_CONFIG),
+    fetchPublicJson("state/published-history.json", INITIAL_HISTORY),
+    fetchPublicJson("state/self-heal-log.json", INITIAL_HEAL_LOG),
+    fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
+    fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
+  ]);
+
+  return {
+    config: { ...INITIAL_CONFIG, ...(config || {}) },
+    history: history?.entries ? history : INITIAL_HISTORY,
+    healLog: healLog?.entries ? healLog : INITIAL_HEAL_LOG,
+    briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
+    evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
+    syncedAt: new Date().toISOString(),
+  };
 }
 
 export async function verifyConnection(token) {
@@ -143,20 +177,31 @@ async function fetchJsonFile(filePath, token, fallback) {
 }
 
 export async function fetchLiveState(token) {
-  const [configRes, historyRes, autopilotRunsRes, engageRunsRes, workflowsRes] = await Promise.all([
-    fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG),
-    fetchJsonFile("state/published-history.json", token, INITIAL_HISTORY),
-    apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=15`, token),
-    apiFetch(`/actions/workflows/${ENGAGEMENT_WORKFLOW_FILE}/runs?per_page=5`, token).catch(() => ({
-      workflow_runs: [],
-    })),
-    apiFetch("/actions/workflows", token).catch(() => ({ workflows: [] })),
-  ]);
+  const [configRes, historyRes, healRes, briefsRes, evoLogRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
+    await Promise.all([
+      fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG),
+      fetchJsonFile("state/published-history.json", token, INITIAL_HISTORY),
+      fetchJsonFile("state/self-heal-log.json", token, INITIAL_HEAL_LOG).catch(() => ({ data: INITIAL_HEAL_LOG })),
+      fetchJsonFile("presets/evolution-briefs.json", token, INITIAL_EVOLUTION_BRIEFS).catch(() => ({
+        data: INITIAL_EVOLUTION_BRIEFS,
+      })),
+      fetchJsonFile("state/evolution-log.json", token, INITIAL_EVOLUTION_LOG).catch(() => ({
+        data: INITIAL_EVOLUTION_LOG,
+      })),
+      apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=15`, token),
+      apiFetch(`/actions/workflows/${ENGAGEMENT_WORKFLOW_FILE}/runs?per_page=5`, token).catch(() => ({
+        workflow_runs: [],
+      })),
+      apiFetch(`/actions/workflows/${EVOLUTION_WORKFLOW_FILE}/runs?per_page=5`, token).catch(() => ({
+        workflow_runs: [],
+      })),
+      apiFetch("/actions/workflows", token).catch(() => ({ workflows: [] })),
+    ]);
 
   const autopilotRuns = autopilotRunsRes?.workflow_runs || [];
   const engageRuns = engageRunsRes?.workflow_runs || [];
+  const evoRuns = evoRunsRes?.workflow_runs || [];
 
-  // Fetch detailed step progress for the active run (if any) + most recent completed run
   const activeRun = autopilotRuns.find(
     (r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting",
   );
@@ -178,8 +223,12 @@ export async function fetchLiveState(token) {
     config: { ...INITIAL_CONFIG, ...(configRes.data || {}) },
     configSha: configRes.sha,
     history: historyRes.data?.entries ? historyRes.data : INITIAL_HISTORY,
+    healLog: healRes.data?.entries ? healRes.data : INITIAL_HEAL_LOG,
+    briefs: briefsRes.data?.freshViralIdeas ? briefsRes.data : INITIAL_EVOLUTION_BRIEFS,
+    evolutionLog: evoLogRes.data?.entries ? evoLogRes.data : INITIAL_EVOLUTION_LOG,
     autopilotRuns,
     engageRuns,
+    evoRuns,
     activeRun: activeRun || null,
     activeJobs,
     workflowState: autopilotWorkflow?.state || "active",
@@ -195,7 +244,7 @@ export async function saveStudioConfig(token, nextConfig, currentSha) {
   };
   const content = encodeBase64Utf8(JSON.stringify(cleanConfig, null, 2) + "\n");
   const payload = {
-    message: "chore(studio): update 24/24 schedule & idea queue from Web Studio [skip ci]",
+    message: "chore(studio): cap nhat cai dat bat/tat tu trang quan ly [skip ci]",
     content,
     ...(currentSha ? { sha: currentSha } : {}),
   };
@@ -208,7 +257,6 @@ export async function saveStudioConfig(token, nextConfig, currentSha) {
     return { config: cleanConfig, sha: res?.content?.sha || currentSha };
   } catch (err) {
     if (err.status === 409) {
-      // Auto-resolve concurrent commit by re-reading latest sha and retrying once
       const latest = await fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG);
       const retry = await apiFetch("/contents/state/studio-config.json", token, {
         method: "PUT",
@@ -259,6 +307,13 @@ export async function dispatchAutoComments(token) {
   });
 }
 
+export async function dispatchEvolution(token, mode = "heal") {
+  await apiFetch(`/actions/workflows/${EVOLUTION_WORKFLOW_FILE}/dispatches`, token, {
+    method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { mode, video_url: "" } }),
+  });
+}
+
 export async function cancelWorkflowRun(token, runId) {
   await apiFetch(`/actions/runs/${runId}/cancel`, token, { method: "POST" });
 }
@@ -272,14 +327,17 @@ export async function enableAutopilotWorkflow(token) {
 }
 
 export async function fetchStoryScript(token, storyPath) {
-  const res = await fetchJsonFile(storyPath, token, null);
-  if (!res.exists || !res.data) {
-    throw new Error("Không tìm thấy tệp kịch bản gốc của tập phim này.");
+  if (token) {
+    try {
+      const res = await fetchJsonFile(storyPath, token, null);
+      if (res.exists && res.data) return res.data;
+    } catch {
+      // fall through to public raw read
+    }
   }
-  return res.data;
-}
-
-export async function fetchRunArtifacts(token, runId) {
-  const res = await apiFetch(`/actions/runs/${runId}/artifacts`, token);
-  return res?.artifacts || [];
+  const pub = await fetchPublicJson(storyPath, null);
+  if (!pub) {
+    throw new Error("Không tìm thấy lời kể của tập phim này.");
+  }
+  return pub;
 }

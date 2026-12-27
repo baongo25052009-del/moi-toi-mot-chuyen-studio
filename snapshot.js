@@ -1,19 +1,26 @@
-// Dữ liệu ảnh chụp kênh mới nhất (chỉ chứa thông tin công khai của kênh, không chứa mật khẩu hay khóa bí mật)
+// Dữ liệu nền mới nhất của kênh Mỗi Tối Một Chuyện (chỉ chứa thông tin công khai, không chứa mật khẩu hay khóa bí mật).
+// Khi mở web có mạng, trang sẽ tự tải bản mới nhất trực tiếp từ kho dữ liệu công khai của kênh.
 
 export const REPO_OWNER = "baongo25052009-del";
 export const REPO_NAME = "moi-toi-mot-chuyen-bot";
+export const CHANNEL_HANDLE = "@moitoimotchuyenofficial";
+export const CHANNEL_URL = "https://www.youtube.com/@moitoimotchuyenofficial";
+export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
+export const STUDIO_URL = "https://baongo25052009-del.github.io/moi-toi-mot-chuyen-studio/";
+
 export const AUTOPILOT_WORKFLOW_FILE = "daily-youtube-autopilot.yml";
 export const ENGAGEMENT_WORKFLOW_FILE = "post-publish-engagement.yml";
+export const EVOLUTION_WORKFLOW_FILE = "autonomous-rd-evolution.yml";
 
 export const GENRES = [
-  { id: "auto", label: "Tự xoay vòng thông minh (7 chủ đề)", short: "Tự chọn", desc: "Máy tự chọn chủ đề mới lạ, không lặp lại" },
-  { id: "rule_bent", label: "Thế Giới Lệch Một Luật", short: "Lệch 1 Luật", desc: "Bộ ba Tít – Mây – Nút xử lý quy luật đời thường bị bẻ cong" },
-  { id: "history_weird", label: "Lịch Sử Kỳ Dị Có Thật", short: "Lịch Sử Lạ", desc: "Chuyện có thật ngoài đời khó tin như bịa" },
-  { id: "whatif", label: "Giả Tưởng Sẽ Ra Sao Nếu", short: "Giả Tưởng", desc: "Kịch bản giả định độc lạ, cuốn hút" },
-  { id: "clever_trick", label: "Mánh Khóe & Phản Đòn", short: "Mánh Khóe", desc: "Trí thông minh lách luật lật ngược tình thế hả hê" },
-  { id: "science_mystery", label: "Bí Ẩn Khoa Học & Sinh Tồn", short: "Khoa Học", desc: "Hiện tượng kỳ lạ & cách giải mã vật lý cực hay" },
-  { id: "scifi", label: "Khoa Học Viễn Tưởng", short: "Viễn Tưởng", desc: "Công nghệ tương lai, du hành thời gian, robot đời thường" },
-  { id: "horror", label: "Kinh Dị Bí Ẩn Đêm Khuya", short: "Kinh Dị", desc: "Truyện bí ẩn có cú lật thông minh lúc đêm muộn" },
+  { id: "auto", label: "Tự xoay vòng cho đỡ lặp lại", short: "Tự chọn", desc: "Máy tự chọn chủ đề khác nhau mỗi tập" },
+  { id: "rule_bent", label: "Thế giới lệch một luật", short: "Lệch 1 luật", desc: "Chuyện hài khi một quy luật đời thường bị bẻ ngược" },
+  { id: "history_weird", label: "Chuyện xưa kỳ lạ", short: "Chuyện xưa", desc: "Những sự việc có thật khó tin như bịa" },
+  { id: "whatif", label: "Nếu chuyện lạ xảy ra", short: "Giả tưởng", desc: "Tình huống giả định thú vị, bất ngờ" },
+  { id: "clever_trick", label: "Mẹo hay & lật kèo", short: "Mẹo đấu trí", desc: "Màn xử lý thông minh khiến người xem thích thú" },
+  { id: "science_mystery", label: "Bí ẩn đời sống & tự nhiên", short: "Bí ẩn", desc: "Hiện tượng lạ được giải thích dễ hiểu" },
+  { id: "scifi", label: "Chuyện tương lai", short: "Tương lai", desc: "Đồ công nghệ lạ, robot và hành trình viễn tưởng" },
+  { id: "horror", label: "Truyện bí ẩn đêm khuya", short: "Đêm khuya", desc: "Không khí hồi hộp, kết thúc có cú ngoặt bất ngờ" },
 ];
 
 export const IDEA_SUGGESTIONS = [
@@ -23,15 +30,15 @@ export const IDEA_SUGGESTIONS = [
   },
   {
     genre: "whatif",
-    text: "Sẽ ra sao nếu mỗi lần bạn nói thật lòng, trên đầu lại hiện ra số tiền bạn đang nghĩ tới?",
+    text: "Sẽ ra sao nếu mỗi lần nói thật lòng, trên đầu lại hiện ra số tiền đang nghĩ tới?",
   },
   {
     genre: "clever_trick",
-    text: "Chủ quán cà phê đặt luật kỳ lạ để đuổi khách ngồi lì, ai ngờ một anh sinh viên lách luật ăn lời ngược",
+    text: "Chủ quán cà phê đặt luật kỳ lạ để đuổi khách ngồi lâu, ai ngờ một vị khách lách luật ăn lời ngược",
   },
   {
     genre: "science_mystery",
-    text: "Vì sao một ngôi làng trên núi có thể khiến quả bóng lăn ngược lên dốc mà không ai đẩy?",
+    text: "Vì sao một ngôi làng trên núi có đoạn dốc nhìn như quả bóng tự lăn ngược lên mà không ai đẩy?",
   },
 ];
 
@@ -52,90 +59,219 @@ export const INITIAL_CONFIG = {
     "horror",
   ],
   renderProfile: "balanced_1080p",
+  outputFps: 60,
+  burnCaptions: true,
   autoRetryOnFail: true,
   maxDailyRetries: 3,
   autoCommentAfterPublish: true,
+  autoSelfHeal: true,
+  autoSelfTrain: true,
+  autoResearch: true,
   queue: [],
-  updatedAt: "2026-12-22T05:45:00.000Z",
+  updatedAt: "2026-12-27T13:10:00.000Z",
 };
 
 export const INITIAL_HISTORY = {
   entries: [
     {
       id: "nh06-tang-13-luc-3-gio-sang",
-      slug: "ng-b-m-t-ng-13-l-c-3-gi-s-ng-ho-t-h-nh-kinh-d-3d-shorts",
       title: "Đừng Bấm Tầng 13 Lúc 3 Giờ Sáng — Bạn Có Thấy Bóng Đen Ở Giây Đầu? #shorts",
       genre: "horror",
-      source: "gemini-free",
       storyPath: "stories/nh06-tang-13-luc-3-gio-sang-9x16.json",
       videoId: "U7xPranEsUE",
       scheduledAtUTC: "2026-12-09T13:30:00.000Z",
-      scheduledAtVN: "2026-12-09T20:30:00+07:00",
-      pendingComment:
-        "Ai xem hết rồi thử kéo lại đúng giây 0:01 nhìn góc phải phía sau lưng Minh trong thang máy xem có thấy BÓNG ĐEN đứng đợi sẵn từ đầu không?!",
       commentPosted: true,
-      commentId: "UgzTZj04PnBMs7q5F4N4AaABAg",
       createdAt: "2026-12-08T15:43:44.754Z",
     },
     {
       id: "e001-moi-nhip-tim-20k",
-      slug: "e001-moi-nhip-tim-20k",
       title: "Sẽ Ra Sao Nếu Mỗi Lần Tim Đập, Bạn Lại Có Thêm 20.000 Đồng?",
       genre: "whatif",
-      source: "gemini-free",
       storyPath: "stories/e001-moi-nhip-tim-20k.json",
       videoId: "wEBwtzSe_qw",
       scheduledAtUTC: "2026-12-10T13:00:00.000Z",
-      scheduledAtVN: "2026-12-10T20:00:00+07:00",
       commentPosted: true,
       createdAt: "2026-12-09T06:00:00.000Z",
     },
     {
       id: "auto-2026-12-10-1796823314677",
-      slug: "m-t-m-th-nghi-m-ph-ng-b-n-m-i-t-shorts",
       title: "Mật Mã Thí Nghiệm Phòng Bốn Mươi Tư #shorts",
       genre: "scifi",
-      source: "gemini-free",
       storyPath: "stories/auto-2026-12-10-m-t-m-th-nghi-m-ph-ng-b-n-m-i-t-.json",
       videoId: "dJbE_1K8Sac",
       scheduledAtUTC: "2026-12-10T12:00:00Z",
-      scheduledAtVN: "2026-12-10T19:00:00+07:00",
-      pendingComment:
-        "Bạn có kịp phát hiện chi tiết bất thường ngay ở giây đầu tiên không?! Thử kéo lại 0:01 kiểm tra rồi bình luận bên dưới nhé!",
       commentPosted: true,
       createdAt: "2026-12-09T13:35:14.677Z",
-      commentId: "Ugwfci0gxeJB_lxRNWh4AaABAg",
     },
     {
       id: "auto-2026-12-14-1797147956815",
-      slug: "chuy-n-g-x-y-ra-khi-m-i-ma-s-t-bi-n-m-t-s-ch-trong-m-i-ph-t-",
       title: "Chuyện Gì Xảy Ra Khi Mọi Ma Sát Biến Mất Sạch Trong Mười Phút? #shorts",
       genre: "rule_bent",
-      source: "gemini-free",
       storyPath: "stories/auto-2026-12-14-chuy-n-g-x-y-ra-khi-m-i-ma-s-t-b.json",
       videoId: "4ltdSF2SyIw",
       scheduledAtUTC: "2026-12-14T12:00:00Z",
-      scheduledAtVN: "2026-12-14T19:00:00+07:00",
-      pendingComment:
-        "Nếu quy luật này bị lệch thật ngoài đời, bạn sẽ tận dụng giống Tít, cố sửa giống Mây hay cứ kệ như Nút?! Gợi ý quy luật tập sau bên dưới nhé!",
-      commentPosted: false,
+      commentPosted: true,
       createdAt: "2026-12-13T07:45:56.815Z",
     },
     {
       id: "auto-2026-12-15-1797199017307",
-      slug: "s-ra-sao-n-u-b-n-c-th-th-d-i-n-c-m-i-m-i-shorts",
       title: "Sẽ Ra Sao Nếu Bạn Có Thể Thở Dưới Nước Mãi Mãi? #shorts",
       genre: "history_weird",
-      source: "script-bank-100",
-      episodeId: "E031",
       storyPath: "stories/auto-2026-12-15-s-ra-sao-n-u-b-n-c-th-th-d-i-n-c.json",
       videoId: "SRfG4_jVd5U",
       scheduledAtUTC: "2026-12-15T12:00:00Z",
-      scheduledAtVN: "2026-12-15T19:00:00+07:00",
-      pendingComment:
-        "Nếu thở dưới nước mãi mãi, bạn đi tìm kho báu Titanic (A) hay xây nhà dưới đáy biển sống luôn (B)? Comment!",
-      commentPosted: false,
+      commentPosted: true,
       createdAt: "2026-12-13T21:56:57.307Z",
+    },
+    {
+      id: "auto-2026-12-18-1797530411504",
+      title: "Thám Tử Số 1 Thế Giới Đấu Kẻ Nói Dối Hoàn Hảo Nhất! #shorts",
+      genre: "clever_trick",
+      storyPath: "stories/auto-2026-12-18-th-m-t-s-1-th-gi-i-u-k-n-i-d-i-h.json",
+      videoId: "kFOWoS5K1J4",
+      scheduledAtUTC: "2026-12-18T13:30:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-17T18:00:11.504Z",
+    },
+    {
+      id: "auto-2026-12-19-1797552396035",
+      title: "Bí Ẩn Tàu Ngầm Ma Mắc Kẹt Dưới Lớp Băng Dày Chín Mét #shorts",
+      genre: "science_mystery",
+      storyPath: "stories/auto-2026-12-19-b-n-t-u-ng-m-ma-m-c-k-t-d-i-l-p-.json",
+      videoId: "WRm5O28mx44",
+      scheduledAtUTC: "2026-12-19T12:00:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-18T00:06:36.035Z",
+    },
+    {
+      id: "auto-2026-12-20-1797579322721",
+      title: "Sẽ Ra Sao Nếu Chiếc Gương Trong Phòng Bạn Phản Chiếu Chậm Hơn 3 Giây? #shorts",
+      genre: "horror",
+      storyPath: "stories/auto-2026-12-20-s-ra-sao-n-u-chi-c-g-ng-trong-ph.json",
+      videoId: "5yH0k_pQNUg",
+      scheduledAtUTC: "2026-12-20T13:30:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-18T07:35:22.721Z",
+    },
+    {
+      id: "auto-2026-12-21-1797628276079",
+      title: "Mọi Bóng Đen Đột Ngột Tách Khỏi Chủ Nhân Và Bắt Đầu Làm Theo Ý Mình #shorts",
+      genre: "whatif",
+      storyPath: "stories/auto-2026-12-21-m-i-b-ng-en-t-ng-t-t-ch-kh-i-ch-.json",
+      videoId: "9WNbPnt_ydI",
+      scheduledAtUTC: "2026-12-21T12:00:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-18T21:11:16.079Z",
+    },
+    {
+      id: "auto-2026-12-22-1797648538165",
+      title: "Sẽ Ra Sao Nếu Bạn Phải Sinh Tồn 60 Ngày Trên Sân Thượng Giữa Dịch Zombie? #shorts",
+      genre: "scifi",
+      storyPath: "stories/auto-2026-12-22-s-ra-sao-n-u-b-n-ph-i-sinh-t-n-6.json",
+      videoId: "lVRrP4YaTgk",
+      scheduledAtUTC: "2026-12-22T12:00:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-19T02:48:58.165Z",
+    },
+    {
+      id: "auto-2026-12-23-1797751512719",
+      title: "Khi Đồ Càng Nhẹ Càng Nặng Ngàn Cân Còn Két Sắt Lại Bay Lơ Lửng #shorts",
+      genre: "rule_bent",
+      storyPath: "stories/auto-2026-12-23-khi-c-ng-nh-c-ng-n-ng-ng-n-c-n-c.json",
+      videoId: "wYw_4IemDCg",
+      scheduledAtUTC: "2026-12-23T13:30:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-20T07:25:12.719Z",
+    },
+    {
+      id: "auto-2026-12-25-1798120301408",
+      title: "Vụ Mua Lại Sân Vận Động Bằng Hai Trăm Con Gà Trống #shorts",
+      genre: "history_weird",
+      storyPath: "stories/auto-2026-12-25-v-mua-l-i-s-n-v-n-ng-b-ng-hai-tr.json",
+      videoId: "SBrJugKQQU0",
+      scheduledAtUTC: "2026-12-25T04:15:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-24T13:51:41.408Z",
+    },
+    {
+      id: "auto-2026-12-25-1798133684499",
+      title: "IQ 1000 Đấu EQ 1000: Ai Mới Là Người Thắng Trong Cuộc Sống? #shorts",
+      genre: "clever_trick",
+      storyPath: "stories/auto-2026-12-25-iq-1000-u-eq-1000-ai-m-i-l-ng-i-.json",
+      videoId: "eExralZmCAU",
+      scheduledAtUTC: "2026-12-25T13:30:00Z",
+      commentPosted: true,
+      createdAt: "2026-12-24T17:34:44.499Z",
+    },
+  ],
+};
+
+export const INITIAL_HEAL_LOG = {
+  entries: [
+    {
+      timestamp: "2026-12-27T12:20:42.755Z",
+      kind: "assets",
+      target: "Đồ vật & bối cảnh 3D",
+      ok: true,
+      summary: "Đã kiểm tra xong, không phát hiện lỗi hình ảnh.",
+      actions: [],
+    },
+    {
+      timestamp: "2026-12-27T12:20:43.993Z",
+      kind: "story",
+      target: "Kịch bản giải chạy marathon",
+      ok: true,
+      summary: "Đã kiểm tra xong, lời kể và cảnh quay khớp nhau.",
+      actions: [],
+    },
+  ],
+};
+
+export const INITIAL_EVOLUTION_BRIEFS = {
+  updatedAt: "2026-12-27T10:36:10.397Z",
+  freshViralIdeas: [
+    {
+      genre: "rule_bent",
+      title: "Chạy Nước Rút Về Đích Đội Lùi Để Nhận Cúp Vàng Gấp Đôi!",
+      hook: "Tại sao nhà vô địch giải chạy lại chọn chạy giật lùi về đích?",
+    },
+    {
+      genre: "whatif",
+      title: "Chiếc Đồng Hồ Bấm Giờ Quay Ngược Khiến Cả Đường Đua Phải Chạy Lùi",
+      hook: "Đồng hồ đếm ngược bỗng đảo chiều khiến ai cũng phải chạy ngược lại!",
+    },
+    {
+      genre: "clever_trick",
+      title: "Bình Nước Thể Thao Phun Bọt Khi Chạy Quá Tốc Độ",
+      hook: "Cứ vượt quá tốc độ là bình nước trên tay lại phun bọt xà phòng!",
+    },
+    {
+      genre: "rule_bent",
+      title: "Vạch Đích Bỗng Tự Động Trượt Lùi Khi Có Người Sắp Chạm Tới",
+      hook: "Mỗi khi sắp chạm tay vào vạch đích, nó lại tự động lùi ra xa!",
+    },
+  ],
+};
+
+export const INITIAL_EVOLUTION_LOG = {
+  entries: [
+    {
+      timestamp: "2026-12-27T10:36:22.417Z",
+      kind: "location",
+      summary: "Thêm bối cảnh mới: Đại lộ chạy đêm với khán đài lớn và hàng rào thoáng rộng.",
+      verified: true,
+    },
+    {
+      timestamp: "2026-12-27T10:37:11.290Z",
+      kind: "code",
+      summary: "Thêm hiệu ứng giọt mồ hôi văng theo cung tròn quanh đầu khi nhân vật chạy nhanh.",
+      verified: true,
+    },
+    {
+      timestamp: "2026-12-27T10:36:10.398Z",
+      kind: "research",
+      summary: "Nghiên cứu xong cách giữ người xem và gợi ý 6 ý tưởng truyện mới.",
+      verified: true,
     },
   ],
 };
