@@ -6,6 +6,7 @@ import {
   INITIAL_HEAL_LOG,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
+  INITIAL_TRENDS,
 } from "./snapshot.js";
 import {
   getSavedToken,
@@ -36,6 +37,7 @@ const state = {
   healLog: structuredClone(INITIAL_HEAL_LOG),
   briefs: structuredClone(INITIAL_EVOLUTION_BRIEFS),
   evolutionLog: structuredClone(INITIAL_EVOLUTION_LOG),
+  trends: structuredClone(INITIAL_TRENDS),
   autopilotRuns: [],
   engageRuns: [],
   evoRuns: [],
@@ -672,6 +674,63 @@ function renderCreateView() {
         })
         .join("")
     : `<div class="clean-row"><span class="clean-sub">Hàng chờ đang trống. Khi trống, hệ thống sẽ tự nghĩ chuyện mới mỗi lượt.</span></div>`;
+
+  // Live Trend Radar panel
+  const tr = state.trends || INITIAL_TRENDS;
+  const sub = $("trendUpdatedSub");
+  if (sub && tr.updatedAt) {
+    const c = tr.counts || {};
+    sub.textContent = `Cập nhật ${formatDateTimeVN(tr.updatedAt)} · ${c.shortsSignals || 0} video mẫu triệu view · ${c.vnScienceNews || 0} tin khoa học VN · ${c.vnTrends || 0} xu hướng tìm kiếm.`;
+  }
+  const hotIdeas = (tr.viralIdeaQueue || []).slice(0, 6);
+  const ideasEl = $("hotIdeasList");
+  if (ideasEl) {
+    ideasEl.innerHTML = hotIdeas.length
+      ? hotIdeas
+          .map(
+            (item, i) => `
+              <button type="button" class="idea-pick" data-pick-trend="${i}">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:3px">
+                  <strong>${esc(item.title)}</strong>
+                  <span class="tag tag-green tabular">${Number(item.score) || 85}đ</span>
+                </div>
+                <span>${esc(item.reason || item.hook || "")}</span>
+              </button>
+            `,
+          )
+          .join("")
+      : `<div class="clean-sub">Chưa có ý tưởng xu hướng mới.</div>`;
+  }
+  const sigEl = $("hotSignalsList");
+  if (sigEl) {
+    const rows = [
+      ...(tr.hotShorts || []).slice(0, 4).map((s) => ({
+        title: s.title,
+        sub: `${s.channel} · ${s.viewsText} · ${s.patternNote}`,
+      })),
+      ...(tr.trendingSignals || []).slice(0, 3).map((s) => ({
+        title: s.title,
+        sub: s.meta || "Xu hướng mới",
+      })),
+    ];
+    sigEl.innerHTML = rows.length
+      ? rows
+          .map(
+            (r) => `
+              <div class="clean-row">
+                <div class="clean-row-main">
+                  <span class="row-dot"></span>
+                  <div style="min-width:0">
+                    <div class="clean-title">${esc(r.title)}</div>
+                    <div class="clean-sub">${esc(r.sub)}</div>
+                  </div>
+                </div>
+              </div>
+            `,
+          )
+          .join("")
+      : `<div class="clean-row"><span class="clean-sub">Chưa có dữ liệu xu hướng.</span></div>`;
+  }
 }
 
 function renderVideosView() {
@@ -815,6 +874,7 @@ async function syncData({ silent = false } = {}) {
       state.healLog = live.healLog;
       state.briefs = live.briefs;
       state.evolutionLog = live.evolutionLog;
+      state.trends = live.trends || state.trends;
       state.autopilotRuns = live.autopilotRuns;
       state.engageRuns = live.engageRuns;
       state.evoRuns = live.evoRuns;
@@ -830,6 +890,7 @@ async function syncData({ silent = false } = {}) {
       state.healLog = pub.healLog;
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
+      state.trends = pub.trends || state.trends;
       state.syncedAt = pub.syncedAt;
     }
     renderAll();
@@ -1260,6 +1321,28 @@ function bindEvents() {
     if (!btn) return;
     state.quickGenre = btn.dataset.quickGenre;
     renderCreateView();
+  });
+
+  $("hotIdeasList")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pick-trend]");
+    if (!btn) return;
+    const item = (state.trends?.viralIdeaQueue || [])[Number(btn.dataset.pickTrend)];
+    if (!item) return;
+    $("inputTopic").value = item.hook || item.title;
+    state.quickGenre = item.genre || "auto";
+    renderCreateView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("Đã điền ý tưởng xu hướng vào ô tạo video!", "ok");
+  });
+
+  $("btnScanTrendsNow")?.addEventListener("click", async () => {
+    if (!needConnection("quét xu hướng YouTube mới")) return;
+    try {
+      await dispatchEvolution(state.token, "trends");
+      toast("Đã gửi lệnh quét xu hướng mới! Dữ liệu sẽ cập nhật sau khoảng 1 phút.", "ok");
+    } catch (err) {
+      toast(err.message || "Chưa quét được xu hướng.", "err");
+    }
   });
 
   $("selectCreateSlot").addEventListener("change", (e) => {

@@ -275,3 +275,30 @@ export const INITIAL_EVOLUTION_LOG = {
     },
   ],
 };
+
+export const INITIAL_TRENDS = {
+  version: "v41",
+  updatedAt: "2026-12-27T14:25:00.000Z",
+  counts: { shortsSignals: 14, vnScienceNews: 8, vnTrends: 2, usTrends: 6, ytPopularVN: 0, ownChannelAnalyzed: 0 },
+  winningPatterns: [
+    "Chuyện kể 1 biến cố bất ngờ",
+    "Giải mã cơ chế / Mẹo bất ngờ",
+    "Mở câu hỏi tò mò (Tại sao?)",
+  ],
+  hotShorts: [
+    { channel: "Ricks Clips", title: "The Instinct That Makes You Crash", views: 15000000, viewsText: "15 triệu lượt xem", patternNote: "Chuyện kể 1 biến cố bất ngờ" },
+    { channel: "Ricks Clips", title: "How One Cart Stopped an Entire Army", views: 12000000, viewsText: "12 triệu lượt xem", patternNote: "Giải mã cơ chế / Mẹo bất ngờ" },
+    { channel: "Zack D. Films", title: "How Spider-Man’s Tray Scene Was Filmed", views: 10000000, viewsText: "10 triệu lượt xem", patternNote: "Giải mã cơ chế / Mẹo bất ngờ" },
+    { channel: "Ricks Clips", title: "How Mine Salting Worked", views: 9000000, viewsText: "9 triệu lượt xem", patternNote: "Giải mã cơ chế / Mẹo bất ngờ" },
+  ],
+  trendingSignals: [
+    { source: "sci_vn", title: "AI phát hiện chi tiết bị bỏ qua 58 năm trong ảnh Apollo 8", meta: "Tin khoa học VN", genreHint: "science_mystery" },
+    { source: "sci_vn", title: "'Khói đóng băng' chịu nhiệt 1.000 độ C", meta: "Tin khoa học VN", genreHint: "science_mystery" },
+    { source: "sci_vn", title: "'Kính hiển vi' tạo tia X sáng gấp 1.000 tỷ lần Mặt Trời", meta: "Tin khoa học VN", genreHint: "science_mystery" },
+  ],
+  viralIdeaQueue: [
+    { genre: "clever_trick", title: "Màn Lách Luật Khiến Cả Tiệm Phải Đứng Hình!", hook: "Một vị khách nghĩ ra mẹo cực dị để khỏi phải trả tiền, ai ngờ chủ tiệm còn cao tay hơn.", score: 92, reason: "Mô-típ từ video 15 triệu lượt xem." },
+    { genre: "rule_bent", title: "Luật Lệ Kỳ Lạ: Ai Ngáp Một Cái Mất Ngay 50 Nghìn!", hook: "Sáng nay cả phố bỗng áp dụng một luật kỳ quặc: cứ ngáp là ví tự động bay tiền.", score: 88, reason: "Mở đầu hài hước, dễ hiểu khi tắt tiếng." },
+    { genre: "science_mystery", title: "Sự Thật Lạ: 'Khói đóng băng' chịu nhiệt 1.000 độ C", hook: "Có một phát hiện mới nghe như chuyện đùa: 'Khói đóng băng' chịu nhiệt 1.000 độ C.", score: 84, reason: "Bám trực tiếp tin khoa học nổi bật tại Việt Nam." },
+  ],
+};

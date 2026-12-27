@@ -13,6 +13,7 @@ import {
   INITIAL_HEAL_LOG,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
+  INITIAL_TRENDS,
 } from "./snapshot.js";
 
 const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
@@ -130,12 +131,13 @@ async function fetchPublicJson(filePath, fallback) {
 }
 
 export async function fetchPublicState() {
-  const [config, history, healLog, briefs, evolutionLog] = await Promise.all([
+  const [config, history, healLog, briefs, evolutionLog, trends] = await Promise.all([
     fetchPublicJson("state/studio-config.json", INITIAL_CONFIG),
     fetchPublicJson("state/published-history.json", INITIAL_HISTORY),
     fetchPublicJson("state/self-heal-log.json", INITIAL_HEAL_LOG),
     fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
     fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
+    fetchPublicJson("state/trending-topics.json", INITIAL_TRENDS),
   ]);
 
   return {
@@ -144,6 +146,7 @@ export async function fetchPublicState() {
     healLog: healLog?.entries ? healLog : INITIAL_HEAL_LOG,
     briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
+    trends: trends?.viralIdeaQueue ? trends : INITIAL_TRENDS,
     syncedAt: new Date().toISOString(),
   };
 }
@@ -177,7 +180,7 @@ async function fetchJsonFile(filePath, token, fallback) {
 }
 
 export async function fetchLiveState(token) {
-  const [configRes, historyRes, healRes, briefsRes, evoLogRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
+  const [configRes, historyRes, healRes, briefsRes, evoLogRes, trendsRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
     await Promise.all([
       fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG),
       fetchJsonFile("state/published-history.json", token, INITIAL_HISTORY),
@@ -187,6 +190,9 @@ export async function fetchLiveState(token) {
       })),
       fetchJsonFile("state/evolution-log.json", token, INITIAL_EVOLUTION_LOG).catch(() => ({
         data: INITIAL_EVOLUTION_LOG,
+      })),
+      fetchJsonFile("state/trending-topics.json", token, INITIAL_TRENDS).catch(() => ({
+        data: INITIAL_TRENDS,
       })),
       apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=15`, token),
       apiFetch(`/actions/workflows/${ENGAGEMENT_WORKFLOW_FILE}/runs?per_page=5`, token).catch(() => ({
@@ -226,6 +232,7 @@ export async function fetchLiveState(token) {
     healLog: healRes.data?.entries ? healRes.data : INITIAL_HEAL_LOG,
     briefs: briefsRes.data?.freshViralIdeas ? briefsRes.data : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evoLogRes.data?.entries ? evoLogRes.data : INITIAL_EVOLUTION_LOG,
+    trends: trendsRes.data?.viralIdeaQueue ? trendsRes.data : INITIAL_TRENDS,
     autopilotRuns,
     engageRuns,
     evoRuns,
