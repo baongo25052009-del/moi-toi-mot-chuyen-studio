@@ -8,9 +8,11 @@ import {
   AUTOPILOT_WORKFLOW_FILE,
   ENGAGEMENT_WORKFLOW_FILE,
   EVOLUTION_WORKFLOW_FILE,
+  CI_HEALER_WORKFLOW_FILE,
   INITIAL_CONFIG,
   INITIAL_HISTORY,
   INITIAL_HEAL_LOG,
+  INITIAL_CI_HEAL_LOG,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
   INITIAL_TRENDS,
@@ -131,10 +133,11 @@ async function fetchPublicJson(filePath, fallback) {
 }
 
 export async function fetchPublicState() {
-  const [config, history, healLog, briefs, evolutionLog, trends] = await Promise.all([
+  const [config, history, healLog, ciHealLog, briefs, evolutionLog, trends] = await Promise.all([
     fetchPublicJson("state/studio-config.json", INITIAL_CONFIG),
     fetchPublicJson("state/published-history.json", INITIAL_HISTORY),
     fetchPublicJson("state/self-heal-log.json", INITIAL_HEAL_LOG),
+    fetchPublicJson("state/ci-heal-log.json", INITIAL_CI_HEAL_LOG),
     fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
     fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
     fetchPublicJson("state/trending-topics.json", INITIAL_TRENDS),
@@ -144,6 +147,7 @@ export async function fetchPublicState() {
     config: { ...INITIAL_CONFIG, ...(config || {}) },
     history: history?.entries ? history : INITIAL_HISTORY,
     healLog: healLog?.entries ? healLog : INITIAL_HEAL_LOG,
+    ciHealLog: ciHealLog?.entries ? ciHealLog : INITIAL_CI_HEAL_LOG,
     briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
     trends: trends?.viralIdeaQueue ? trends : INITIAL_TRENDS,
@@ -180,11 +184,12 @@ async function fetchJsonFile(filePath, token, fallback) {
 }
 
 export async function fetchLiveState(token) {
-  const [configRes, historyRes, healRes, briefsRes, evoLogRes, trendsRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
+  const [configRes, historyRes, healRes, ciHealRes, briefsRes, evoLogRes, trendsRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
     await Promise.all([
       fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG),
       fetchJsonFile("state/published-history.json", token, INITIAL_HISTORY),
       fetchJsonFile("state/self-heal-log.json", token, INITIAL_HEAL_LOG).catch(() => ({ data: INITIAL_HEAL_LOG })),
+      fetchJsonFile("state/ci-heal-log.json", token, INITIAL_CI_HEAL_LOG).catch(() => ({ data: INITIAL_CI_HEAL_LOG })),
       fetchJsonFile("presets/evolution-briefs.json", token, INITIAL_EVOLUTION_BRIEFS).catch(() => ({
         data: INITIAL_EVOLUTION_BRIEFS,
       })),
@@ -230,6 +235,7 @@ export async function fetchLiveState(token) {
     configSha: configRes.sha,
     history: historyRes.data?.entries ? historyRes.data : INITIAL_HISTORY,
     healLog: healRes.data?.entries ? healRes.data : INITIAL_HEAL_LOG,
+    ciHealLog: ciHealRes.data?.entries ? ciHealRes.data : INITIAL_CI_HEAL_LOG,
     briefs: briefsRes.data?.freshViralIdeas ? briefsRes.data : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evoLogRes.data?.entries ? evoLogRes.data : INITIAL_EVOLUTION_LOG,
     trends: trendsRes.data?.viralIdeaQueue ? trendsRes.data : INITIAL_TRENDS,
@@ -318,6 +324,13 @@ export async function dispatchEvolution(token, mode = "heal") {
   await apiFetch(`/actions/workflows/${EVOLUTION_WORKFLOW_FILE}/dispatches`, token, {
     method: "POST",
     body: JSON.stringify({ ref: "main", inputs: { mode, video_url: "" } }),
+  });
+}
+
+export async function dispatchCiHealer(token, runId = "") {
+  await apiFetch(`/actions/workflows/${CI_HEALER_WORKFLOW_FILE}/dispatches`, token, {
+    method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { run_id: String(runId || "").trim() } }),
   });
 }
 

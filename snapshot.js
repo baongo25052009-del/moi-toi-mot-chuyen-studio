@@ -11,6 +11,7 @@ export const STUDIO_URL = "https://baongo25052009-del.github.io/moi-toi-mot-chuy
 export const AUTOPILOT_WORKFLOW_FILE = "daily-youtube-autopilot.yml";
 export const ENGAGEMENT_WORKFLOW_FILE = "post-publish-engagement.yml";
 export const EVOLUTION_WORKFLOW_FILE = "autonomous-rd-evolution.yml";
+export const CI_HEALER_WORKFLOW_FILE = "autonomous-ci-healer.yml";
 
 export const GENRES = [
   { id: "auto", label: "Tự xoay vòng cho đỡ lặp lại", short: "Tự chọn", desc: "Máy tự chọn chủ đề khác nhau mỗi tập" },
@@ -67,8 +68,9 @@ export const INITIAL_CONFIG = {
   autoSelfHeal: true,
   autoSelfTrain: true,
   autoResearch: true,
+  autoCiHeal: true,
   queue: [],
-  updatedAt: "2026-12-27T13:10:00.000Z",
+  updatedAt: "2026-12-28T04:55:00.000Z",
 };
 
 export const INITIAL_HISTORY = {
@@ -203,6 +205,16 @@ export const INITIAL_HISTORY = {
       commentPosted: true,
       createdAt: "2026-12-24T17:34:44.499Z",
     },
+    {
+      id: "auto-2026-12-28-1798418667927",
+      title: "Bức Ảnh Trăng Xanh Ẩn Giấu Chi Tiết Kỳ Lạ Nào? #shorts",
+      genre: "science_mystery",
+      storyPath: "stories/auto-2026-12-28-b-c-nh-tr-ng-xanh-n-gi-u-chi-ti-.json",
+      videoId: "nE2Zyo83Xvw",
+      scheduledAtUTC: "2026-12-28T04:15:00Z",
+      commentPosted: false,
+      createdAt: "2026-12-28T00:44:27.927Z",
+    },
   ],
 };
 
@@ -223,6 +235,20 @@ export const INITIAL_HEAL_LOG = {
       ok: true,
       summary: "Đã kiểm tra xong, lời kể và cảnh quay khớp nhau.",
       actions: [],
+    },
+  ],
+};
+
+export const INITIAL_CI_HEAL_LOG = {
+  entries: [
+    {
+      timestamp: "2026-12-28T04:55:00.000Z",
+      runId: 0,
+      workflow: "all",
+      kind: "unknown",
+      ok: true,
+      action: "clean",
+      summary: "Mọi quy trình GitHub Actions mới nhất đều chạy xanh, không có lỗi cần sửa.",
     },
   ],
 };
@@ -300,5 +326,12 @@ export const INITIAL_TRENDS = {
     { genre: "clever_trick", title: "Màn Lách Luật Khiến Cả Tiệm Phải Đứng Hình!", hook: "Một vị khách nghĩ ra mẹo cực dị để khỏi phải trả tiền, ai ngờ chủ tiệm còn cao tay hơn.", score: 92, reason: "Mô-típ từ video 15 triệu lượt xem." },
     { genre: "rule_bent", title: "Luật Lệ Kỳ Lạ: Ai Ngáp Một Cái Mất Ngay 50 Nghìn!", hook: "Sáng nay cả phố bỗng áp dụng một luật kỳ quặc: cứ ngáp là ví tự động bay tiền.", score: 88, reason: "Mở đầu hài hước, dễ hiểu khi tắt tiếng." },
     { genre: "science_mystery", title: "Sự Thật Lạ: 'Khói đóng băng' chịu nhiệt 1.000 độ C", hook: "Có một phát hiện mới nghe như chuyện đùa: 'Khói đóng băng' chịu nhiệt 1.000 độ C.", score: 84, reason: "Bám trực tiếp tin khoa học nổi bật tại Việt Nam." },
+  ],
+  ownChannelTop: [
+    { videoId: "SRfG4_jVd5U", title: "Sẽ Ra Sao Nếu Bạn Có Thể Thở Dưới Nước Mãi Mãi?", genre: "history_weird", views: 1389, likes: 7 },
+    { videoId: "9WNbPnt_ydI", title: "Mọi Bóng Đen Đột Ngột Tách Khỏi Chủ Nhân Và Bắt Đầu Làm Theo Ý Mình", genre: "whatif", views: 1285, likes: 8 },
+    { videoId: "4ltdSF2SyIw", title: "Chuyện Gì Xảy Ra Khi Mọi Ma Sát Biến Mất Sạch Trong Mười Phút?", genre: "rule_bent", views: 1265, likes: 11 },
+    { videoId: "WRm5O28mx44", title: "Bí Ẩn Tàu Ngầm Ma Mắc Kẹt Dưới Lớp Băng Dày Chín Mét", genre: "science_mystery", views: 1243, likes: 6 },
+    { videoId: "U7xPranEsUE", title: "Đừng Bấm Tầng 13 Lúc 3 Giờ Sáng — Bạn Có Thấy Bóng Đen Ở Giây Đầu?", genre: "horror", views: 1242, likes: 6 },
   ],
 };

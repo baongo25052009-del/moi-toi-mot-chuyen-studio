@@ -64,7 +64,7 @@
               <path d="M10 9.5 15 12l-5 2.5v-5Z" fill="currentColor" stroke="none" />
             </svg>
             <span>Kho video</span>
-            <span id="navVideoBadge" class="nav-pill">23</span>
+            <span id="navVideoBadge" class="nav-pill">14</span>
           </button>
 
           <button class="nav-btn" type="button" data-nav="tools">
@@ -396,6 +396,20 @@
 
                   <div class="toggle-row">
                     <div class="toggle-info">
+                      <strong>Tự sửa lỗi GitHub khi chạy hỏng</strong>
+                      <span>Nếu có lượt làm video hoặc nghiên cứu trên GitHub bị lỗi, hệ thống tự đọc lỗi, tự sửa hoặc chạy lại an toàn.</span>
+                    </div>
+                    <label class="switch-inline" for="swAutoCiHeal">
+                      <span class="switch-state" data-state-for="swAutoCiHeal">Bật</span>
+                      <span class="switch">
+                        <input id="swAutoCiHeal" type="checkbox" role="switch" />
+                        <span class="switch-slider"></span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="toggle-row">
+                    <div class="toggle-info">
                       <strong>Tự bình luận sau khi video công khai</strong>
                       <span>Thả câu hỏi ngắn gợi người xem trò chuyện ngay khi video vừa lên sóng.</span>
                     </div>
@@ -553,6 +567,11 @@
                   <div id="hotSignalsList" class="clean-list"></div>
                 </div>
               </div>
+              <div class="divider"></div>
+              <div class="field-group" style="margin-bottom:0">
+                <label class="group-label">Video đang nhiều lượt xem trên kênh của bạn</label>
+                <div id="ownTopVideosList" class="clean-list"></div>
+              </div>
             </article>
           </section>
 
@@ -615,9 +634,17 @@
                       <strong>Tự kiểm tra &amp; sửa lỗi ngay</strong>
                       <span>Rà soát bối cảnh, đồ vật và kịch bản mới nhất</span>
                     </button>
+                    <button id="toolRunCiHeal" class="tool-tile" type="button">
+                      <strong>Tự sửa lỗi GitHub ngay</strong>
+                      <span>Đọc nhật ký lỗi gần nhất, tự sửa hoặc chạy lại an toàn</span>
+                    </button>
+                    <button id="toolRunGraphics" class="tool-tile" type="button">
+                      <strong>AI viết đồ họa mới</strong>
+                      <span>Tự viết thêm hiệu ứng, bảng màu và bối cảnh 3D mới</span>
+                    </button>
                     <button id="toolRunResearch" class="tool-tile" type="button">
                       <strong>Tìm ý tưởng &amp; cảnh mới</strong>
-                      <span>Tạo thêm gợi ý truyện và bối cảnh mới</span>
+                      <span>Quét xu hướng YouTube và thêm gợi ý truyện mới</span>
                     </button>
                     <button id="toolRunComments" class="tool-tile" type="button">
                       <strong>Tự bình luận video mới</strong>
@@ -637,6 +664,14 @@
               </div>
 
               <div class="stack-gap">
+                <article class="panel">
+                  <div class="panel-head">
+                    <h2>Kết quả tự sửa lỗi GitHub</h2>
+                    <p>Ghi lại các lần hệ thống tự kiểm tra và sửa lỗi khi chạy trên GitHub.</p>
+                  </div>
+                  <div id="ciHealLogList" class="clean-list"></div>
+                </article>
+
                 <article class="panel">
                   <div class="panel-head">
                     <h2>Kết quả tự kiểm tra &amp; sửa lỗi</h2>

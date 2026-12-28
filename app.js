@@ -4,6 +4,7 @@ import {
   INITIAL_CONFIG,
   INITIAL_HISTORY,
   INITIAL_HEAL_LOG,
+  INITIAL_CI_HEAL_LOG,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
   INITIAL_TRENDS,
@@ -20,6 +21,7 @@ import {
   dispatchCancelVideo,
   dispatchAutoComments,
   dispatchEvolution,
+  dispatchCiHealer,
   cancelWorkflowRun,
   rerunWorkflowRun,
   enableAutopilotWorkflow,
@@ -35,6 +37,7 @@ const state = {
   configSha: null,
   history: structuredClone(INITIAL_HISTORY),
   healLog: structuredClone(INITIAL_HEAL_LOG),
+  ciHealLog: structuredClone(INITIAL_CI_HEAL_LOG),
   briefs: structuredClone(INITIAL_EVOLUTION_BRIEFS),
   evolutionLog: structuredClone(INITIAL_EVOLUTION_LOG),
   trends: structuredClone(INITIAL_TRENDS),
@@ -194,6 +197,7 @@ function comparableConfig(cfg) {
     autoSelfHeal: cfg.autoSelfHeal !== false,
     autoSelfTrain: cfg.autoSelfTrain !== false,
     autoResearch: cfg.autoResearch !== false,
+    autoCiHeal: cfg.autoCiHeal !== false,
   });
 }
 
@@ -303,6 +307,7 @@ function renderStatus() {
   // Dải tóm tắt các công tắc chính trên trang Tổng quan
   const summaryItems = [
     { label: "Tự kiểm tra & sửa lỗi", on: state.config.autoSelfHeal !== false },
+    { label: "Tự sửa lỗi GitHub", on: state.config.autoCiHeal !== false },
     { label: "Tự rút kinh nghiệm", on: state.config.autoSelfTrain !== false },
     { label: "Tự nghĩ ý tưởng mới", on: state.config.autoResearch !== false },
     { label: "Phụ đề tiếng Việt", on: state.config.burnCaptions !== false },
@@ -556,6 +561,7 @@ function renderControls() {
   setSwitchVisual("swAutoEnabled", d.enabled !== false);
   setSwitchVisual("swBurnCaptions", d.burnCaptions !== false);
   setSwitchVisual("swSelfHeal", d.autoSelfHeal !== false);
+  setSwitchVisual("swAutoCiHeal", d.autoCiHeal !== false);
   setSwitchVisual("swSelfTrain", d.autoSelfTrain !== false);
   setSwitchVisual("swAutoResearch", d.autoResearch !== false);
   setSwitchVisual("swAutoRetry", d.autoRetryOnFail !== false);
@@ -731,6 +737,28 @@ function renderCreateView() {
           .join("")
       : `<div class="clean-row"><span class="clean-sub">Chưa có dữ liệu xu hướng.</span></div>`;
   }
+  const ownEl = $("ownTopVideosList");
+  if (ownEl) {
+    const top = (tr.ownChannelTop || []).slice(0, 5);
+    ownEl.innerHTML = top.length
+      ? top
+          .map(
+            (v) => `
+              <a class="clean-row" href="https://youtu.be/${encodeURIComponent(v.videoId || "")}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+                <div class="clean-row-main">
+                  <span class="row-dot"></span>
+                  <div style="min-width:0">
+                    <div class="clean-title">${esc(v.title)}</div>
+                    <div class="clean-sub">${Number(v.views || 0).toLocaleString("vi-VN")} lượt xem · ${Number(v.likes || 0)} lượt thích</div>
+                  </div>
+                </div>
+                <span class="tag tag-green tabular">${Number(v.views || 0).toLocaleString("vi-VN")}</span>
+              </a>
+            `,
+          )
+          .join("")
+      : `<div class="clean-row"><span class="clean-sub">Chưa có số liệu lượt xem từ kênh.</span></div>`;
+  }
 }
 
 function renderVideosView() {
@@ -809,6 +837,35 @@ function renderVideosView() {
 }
 
 function renderToolsLogs() {
+  const ciActionLabel = (a) => {
+    if (a === "clean") return "Hệ thống GitHub ổn định";
+    if (a === "patched") return "Đã tự sửa lỗi & kiểm thử đạt";
+    if (a === "rerun") return "Đã tự chạy lại lượt lỗi";
+    if (a === "alert") return "Cần kiểm tra thêm";
+    return "Nhật ký GitHub";
+  };
+  const ciEl = $("ciHealLogList");
+  if (ciEl) {
+    const ciItems = [...(state.ciHealLog?.entries || [])].slice(-6).reverse();
+    ciEl.innerHTML = ciItems.length
+      ? ciItems
+          .map(
+            (e) => `
+              <div class="clean-row">
+                <div class="clean-row-main">
+                  <span class="row-dot ${e.ok ? "" : "err"}"></span>
+                  <div>
+                    <div class="clean-title">${esc(ciActionLabel(e.action))}</div>
+                    <div class="clean-sub">${esc(e.summary || "")} · ${formatDateTimeVN(e.timestamp)}</div>
+                  </div>
+                </div>
+              </div>
+            `,
+          )
+          .join("")
+      : `<div class="clean-row"><span class="clean-sub">Chưa có lượt tự sửa lỗi GitHub nào.</span></div>`;
+  }
+
   const healItems = [...(state.healLog.entries || [])].slice(-6).reverse();
   $("healLogList").innerHTML = healItems.length
     ? healItems
@@ -872,6 +929,7 @@ async function syncData({ silent = false } = {}) {
       state.configSha = live.configSha;
       state.history = live.history;
       state.healLog = live.healLog;
+      state.ciHealLog = live.ciHealLog || state.ciHealLog;
       state.briefs = live.briefs;
       state.evolutionLog = live.evolutionLog;
       state.trends = live.trends || state.trends;
@@ -888,6 +946,7 @@ async function syncData({ silent = false } = {}) {
       if (!hasUnsavedChanges()) state.draft = structuredClone(pub.config);
       state.history = pub.history;
       state.healLog = pub.healLog;
+      state.ciHealLog = pub.ciHealLog || state.ciHealLog;
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
       state.trends = pub.trends || state.trends;
@@ -987,6 +1046,26 @@ async function runHeal() {
     toast("Đã gửi lệnh tự kiểm tra & sửa lỗi! Kết quả sẽ cập nhật sau khoảng 1-2 phút.", "ok");
   } catch (err) {
     toast(err.message || "Chưa chạy được kiểm tra.", "err");
+  }
+}
+
+async function runCiHeal() {
+  if (!needConnection("chạy tự sửa lỗi GitHub")) return;
+  try {
+    await dispatchCiHealer(state.token, "");
+    toast("Đã gửi lệnh tự chẩn đoán & sửa lỗi GitHub! Kết quả sẽ hiện ngay bên phải sau ít phút.", "ok");
+  } catch (err) {
+    toast(err.message || "Chưa chạy được tự sửa lỗi GitHub.", "err");
+  }
+}
+
+async function runGraphics() {
+  if (!needConnection("nhờ AI viết đồ họa mới")) return;
+  try {
+    await dispatchEvolution(state.token, "graphics");
+    toast("Đã gửi lệnh AI tự viết hiệu ứng, bảng màu & bối cảnh 3D mới!", "ok");
+  } catch (err) {
+    toast(err.message || "Chưa chạy được AI viết đồ họa.", "err");
   }
 }
 
@@ -1183,6 +1262,8 @@ function bindEvents() {
   $("qaSelfHeal").addEventListener("click", runHeal);
   $("qaComments").addEventListener("click", runComments);
   $("toolRunHeal").addEventListener("click", runHeal);
+  $("toolRunCiHeal")?.addEventListener("click", runCiHeal);
+  $("toolRunGraphics")?.addEventListener("click", runGraphics);
   $("toolRunResearch").addEventListener("click", runResearch);
   $("toolRunComments").addEventListener("click", runComments);
   $("toolRunDry").addEventListener("click", () => runProduce({ dryRun: true }));
@@ -1192,6 +1273,7 @@ function bindEvents() {
     ["swAutoEnabled", "enabled"],
     ["swBurnCaptions", "burnCaptions"],
     ["swSelfHeal", "autoSelfHeal"],
+    ["swAutoCiHeal", "autoCiHeal"],
     ["swSelfTrain", "autoSelfTrain"],
     ["swAutoResearch", "autoResearch"],
     ["swAutoRetry", "autoRetryOnFail"],
