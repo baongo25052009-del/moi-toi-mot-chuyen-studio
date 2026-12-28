@@ -253,6 +253,27 @@ export const INITIAL_CI_HEAL_LOG = {
   ],
 };
 
+export const INITIAL_BRAIN_MEMORY = {
+  version: "v43",
+  updatedAt: "2026-12-28T05:40:00.000Z",
+  learnedRules: [
+    "Chủ đề \"rule_bent\" (1.265 lượt xem TB, 11 lượt thích) và mở đầu \"Sẽ Ra Sao Nếu ...?\" (1.289 lượt xem TB) đang hút người xem nhất trên kênh.",
+  ],
+  genrePerformance: {
+    history_weird: { count: 1, avgViews: 1389, avgLikes: 7, score: 1704 },
+    whatif: { count: 1, avgViews: 1285, avgLikes: 8, score: 1645 },
+    rule_bent: { count: 1, avgViews: 1265, avgLikes: 11, score: 1760 },
+    clever_trick: { count: 2, avgViews: 1149, avgLikes: 10.5, score: 1622 },
+    science_mystery: { count: 1, avgViews: 1243, avgLikes: 6, score: 1513 },
+    horror: { count: 2, avgViews: 1216, avgLikes: 5.5, score: 1464 },
+  },
+  winningHookPatterns: [
+    { pattern: "Sẽ Ra Sao Nếu ...?", avgViews: 1289 },
+    { pattern: "Chuyện Gì Xảy Ra Khi ...?", avgViews: 1265 },
+    { pattern: "Bí Ẩn [Sự Vật Kỳ Lạ]", avgViews: 1243 },
+  ],
+};
+
 export const INITIAL_EVOLUTION_BRIEFS = {
   updatedAt: "2026-12-27T10:36:10.397Z",
   freshViralIdeas: [

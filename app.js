@@ -5,6 +5,7 @@ import {
   INITIAL_HISTORY,
   INITIAL_HEAL_LOG,
   INITIAL_CI_HEAL_LOG,
+  INITIAL_BRAIN_MEMORY,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
   INITIAL_TRENDS,
@@ -38,6 +39,7 @@ const state = {
   history: structuredClone(INITIAL_HISTORY),
   healLog: structuredClone(INITIAL_HEAL_LOG),
   ciHealLog: structuredClone(INITIAL_CI_HEAL_LOG),
+  brainMemory: structuredClone(INITIAL_BRAIN_MEMORY),
   briefs: structuredClone(INITIAL_EVOLUTION_BRIEFS),
   evolutionLog: structuredClone(INITIAL_EVOLUTION_LOG),
   trends: structuredClone(INITIAL_TRENDS),
@@ -837,6 +839,45 @@ function renderVideosView() {
 }
 
 function renderToolsLogs() {
+  const brainEl = $("brainMemoryList");
+  if (brainEl) {
+    const bm = state.brainMemory || {};
+    const gp = Object.entries(bm.genrePerformance || {})
+      .sort((a, b) => (b[1]?.score || 0) - (a[1]?.score || 0))
+      .slice(0, 3);
+    const hooks = (bm.winningHookPatterns || []).slice(0, 2);
+    const rulesCount = (bm.learnedRules || []).length;
+    const rows = [
+      ...gp.map(([g, d]) => ({
+        title: `Chủ đề ăn khách: ${genreOf(g).short}`,
+        sub: `${Number(d.avgViews || 0).toLocaleString("vi-VN")} lượt xem TB · ${d.avgLikes || 0} lượt thích TB`,
+      })),
+      ...hooks.map((h) => ({
+        title: `Câu mở đầu hiệu quả: ${h.pattern}`,
+        sub: `${Number(h.avgViews || 0).toLocaleString("vi-VN")} lượt xem trung bình`,
+      })),
+      {
+        title: `Đang ghi nhớ ${rulesCount} quy tắc chống lỗi`,
+        sub: `Tự học và cập nhật sau mỗi lượt làm video & quét lượt xem thật.`,
+      },
+    ];
+    brainEl.innerHTML = rows
+      .map(
+        (r) => `
+          <div class="clean-row">
+            <div class="clean-row-main">
+              <span class="row-dot"></span>
+              <div>
+                <div class="clean-title">${esc(r.title)}</div>
+                <div class="clean-sub">${esc(r.sub)}</div>
+              </div>
+            </div>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
   const ciActionLabel = (a) => {
     if (a === "clean") return "Hệ thống GitHub ổn định";
     if (a === "patched") return "Đã tự sửa lỗi & kiểm thử đạt";
@@ -930,6 +971,7 @@ async function syncData({ silent = false } = {}) {
       state.history = live.history;
       state.healLog = live.healLog;
       state.ciHealLog = live.ciHealLog || state.ciHealLog;
+      state.brainMemory = live.brainMemory || state.brainMemory;
       state.briefs = live.briefs;
       state.evolutionLog = live.evolutionLog;
       state.trends = live.trends || state.trends;
@@ -947,6 +989,7 @@ async function syncData({ silent = false } = {}) {
       state.history = pub.history;
       state.healLog = pub.healLog;
       state.ciHealLog = pub.ciHealLog || state.ciHealLog;
+      state.brainMemory = pub.brainMemory || state.brainMemory;
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
       state.trends = pub.trends || state.trends;
@@ -1267,6 +1310,15 @@ function bindEvents() {
   $("toolRunResearch").addEventListener("click", runResearch);
   $("toolRunComments").addEventListener("click", runComments);
   $("toolRunDry").addEventListener("click", () => runProduce({ dryRun: true }));
+  $("toolRunTrain")?.addEventListener("click", async () => {
+    if (!needConnection("chạy tự học từ lượt xem")) return;
+    try {
+      await dispatchEvolution(state.token, "train");
+      toast("Đã gửi lệnh tự rút kinh nghiệm từ lượt xem & kiểm tra video!", "ok");
+    } catch (err) {
+      toast(err.message || "Chưa chạy được lệnh tự học.", "err");
+    }
+  });
 
   // Trang Bật / Tắt quản lý
   const switchMap = [

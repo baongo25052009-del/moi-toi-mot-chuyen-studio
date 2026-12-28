@@ -13,6 +13,7 @@ import {
   INITIAL_HISTORY,
   INITIAL_HEAL_LOG,
   INITIAL_CI_HEAL_LOG,
+  INITIAL_BRAIN_MEMORY,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
   INITIAL_TRENDS,
@@ -133,11 +134,12 @@ async function fetchPublicJson(filePath, fallback) {
 }
 
 export async function fetchPublicState() {
-  const [config, history, healLog, ciHealLog, briefs, evolutionLog, trends] = await Promise.all([
+  const [config, history, healLog, ciHealLog, brainMemory, briefs, evolutionLog, trends] = await Promise.all([
     fetchPublicJson("state/studio-config.json", INITIAL_CONFIG),
     fetchPublicJson("state/published-history.json", INITIAL_HISTORY),
     fetchPublicJson("state/self-heal-log.json", INITIAL_HEAL_LOG),
     fetchPublicJson("state/ci-heal-log.json", INITIAL_CI_HEAL_LOG),
+    fetchPublicJson("state/agent-training-memory.json", INITIAL_BRAIN_MEMORY),
     fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
     fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
     fetchPublicJson("state/trending-topics.json", INITIAL_TRENDS),
@@ -148,6 +150,7 @@ export async function fetchPublicState() {
     history: history?.entries ? history : INITIAL_HISTORY,
     healLog: healLog?.entries ? healLog : INITIAL_HEAL_LOG,
     ciHealLog: ciHealLog?.entries ? ciHealLog : INITIAL_CI_HEAL_LOG,
+    brainMemory: brainMemory?.learnedRules ? brainMemory : INITIAL_BRAIN_MEMORY,
     briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
     trends: trends?.viralIdeaQueue ? trends : INITIAL_TRENDS,
@@ -184,12 +187,13 @@ async function fetchJsonFile(filePath, token, fallback) {
 }
 
 export async function fetchLiveState(token) {
-  const [configRes, historyRes, healRes, ciHealRes, briefsRes, evoLogRes, trendsRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
+  const [configRes, historyRes, healRes, ciHealRes, brainRes, briefsRes, evoLogRes, trendsRes, autopilotRunsRes, engageRunsRes, evoRunsRes, workflowsRes] =
     await Promise.all([
       fetchJsonFile("state/studio-config.json", token, INITIAL_CONFIG),
       fetchJsonFile("state/published-history.json", token, INITIAL_HISTORY),
       fetchJsonFile("state/self-heal-log.json", token, INITIAL_HEAL_LOG).catch(() => ({ data: INITIAL_HEAL_LOG })),
       fetchJsonFile("state/ci-heal-log.json", token, INITIAL_CI_HEAL_LOG).catch(() => ({ data: INITIAL_CI_HEAL_LOG })),
+      fetchJsonFile("state/agent-training-memory.json", token, INITIAL_BRAIN_MEMORY).catch(() => ({ data: INITIAL_BRAIN_MEMORY })),
       fetchJsonFile("presets/evolution-briefs.json", token, INITIAL_EVOLUTION_BRIEFS).catch(() => ({
         data: INITIAL_EVOLUTION_BRIEFS,
       })),
@@ -236,6 +240,7 @@ export async function fetchLiveState(token) {
     history: historyRes.data?.entries ? historyRes.data : INITIAL_HISTORY,
     healLog: healRes.data?.entries ? healRes.data : INITIAL_HEAL_LOG,
     ciHealLog: ciHealRes.data?.entries ? ciHealRes.data : INITIAL_CI_HEAL_LOG,
+    brainMemory: brainRes.data?.learnedRules ? brainRes.data : INITIAL_BRAIN_MEMORY,
     briefs: briefsRes.data?.freshViralIdeas ? briefsRes.data : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evoLogRes.data?.entries ? evoLogRes.data : INITIAL_EVOLUTION_LOG,
     trends: trendsRes.data?.viralIdeaQueue ? trendsRes.data : INITIAL_TRENDS,
