@@ -546,8 +546,8 @@ function friendlyHealSummary(summary) {
 
 function friendlyEvoTitle(kind) {
   if (kind === "location") return "Thêm bối cảnh mới";
-  if (kind === "code") return "Thêm hiệu ứng hình ảnh mới";
-  if (kind === "research") return "Tìm thêm ý tưởng chuyện mới";
+  if (kind === "code") return "Thêm hiệu ứng / bảng màu mới";
+  if (kind === "research") return "Tự học & tìm ý tưởng mới";
   return "Nâng cấp nhỏ cho kênh";
 }
 
@@ -555,7 +555,10 @@ function friendlyEvoSummary(summary) {
   const s = String(summary || "").trim();
   const m = s.match(/Analyzed\s+(\d+)\s+viral samples,\s+generated\s+(\d+)\s+fresh ideas/i);
   if (m) return `Đã tổng hợp và gợi ý thêm ${m[2]} ý tưởng truyện mới.`;
-  return s;
+  return s
+    .replace(/cập nhật dữ liệu khán giả=true/gi, "đã học thêm từ lượt xem thật")
+    .replace(/cập nhật dữ liệu khán giả=false/gi, "giữ nguyên dữ liệu lượt xem")
+    .replace(/->/g, "→");
 }
 
 function renderControls() {
