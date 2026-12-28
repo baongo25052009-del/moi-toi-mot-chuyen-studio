@@ -5,6 +5,7 @@ import {
   INITIAL_HISTORY,
   INITIAL_HEAL_LOG,
   INITIAL_CI_HEAL_LOG,
+  INITIAL_GROWTH_LOG,
   INITIAL_BRAIN_MEMORY,
   INITIAL_EVOLUTION_BRIEFS,
   INITIAL_EVOLUTION_LOG,
@@ -23,6 +24,7 @@ import {
   dispatchAutoComments,
   dispatchEvolution,
   dispatchCiHealer,
+  dispatchGrowthOptimizer,
   cancelWorkflowRun,
   rerunWorkflowRun,
   enableAutopilotWorkflow,
@@ -39,6 +41,7 @@ const state = {
   history: structuredClone(INITIAL_HISTORY),
   healLog: structuredClone(INITIAL_HEAL_LOG),
   ciHealLog: structuredClone(INITIAL_CI_HEAL_LOG),
+  growthLog: structuredClone(INITIAL_GROWTH_LOG),
   brainMemory: structuredClone(INITIAL_BRAIN_MEMORY),
   briefs: structuredClone(INITIAL_EVOLUTION_BRIEFS),
   evolutionLog: structuredClone(INITIAL_EVOLUTION_LOG),
@@ -200,6 +203,7 @@ function comparableConfig(cfg) {
     autoSelfTrain: cfg.autoSelfTrain !== false,
     autoResearch: cfg.autoResearch !== false,
     autoCiHeal: cfg.autoCiHeal !== false,
+    autoAbTitle: cfg.autoAbTitle !== false,
   });
 }
 
@@ -314,6 +318,7 @@ function renderStatus() {
     { label: "Tự nghĩ ý tưởng mới", on: state.config.autoResearch !== false },
     { label: "Phụ đề tiếng Việt", on: state.config.burnCaptions !== false },
     { label: "Tự bình luận sau khi đăng", on: state.config.autoCommentAfterPublish !== false },
+    { label: "Tự thử tiêu đề dự phòng", on: state.config.autoAbTitle !== false },
     { label: Number(state.config.outputFps) === 30 ? "Chuyển động 30 hình/giây" : "Chuyển động 60 hình/giây", on: true, noColon: true },
   ];
   $("homeSwitchSummary").innerHTML = summaryItems
@@ -571,6 +576,7 @@ function renderControls() {
   setSwitchVisual("swAutoResearch", d.autoResearch !== false);
   setSwitchVisual("swAutoRetry", d.autoRetryOnFail !== false);
   setSwitchVisual("swAutoComment", d.autoCommentAfterPublish !== false);
+  setSwitchVisual("swAutoAbTitle", d.autoAbTitle !== false);
 
   const pmode = d.productionMode === "daily_quota" ? "daily_quota" : "continuous_24_7";
   document.querySelectorAll("[data-pmode]").forEach((b) => b.classList.toggle("active", b.dataset.pmode === pmode));
@@ -881,6 +887,67 @@ function renderToolsLogs() {
       .join("");
   }
 
+  const growthEl = $("growthLogList");
+  if (growthEl) {
+    const g = state.growthLog || {};
+    const rows = [];
+    if (g.lastRunSummary) {
+      rows.push(`
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="row-dot"></span>
+            <div>
+              <div class="clean-title">${esc(g.lastRunSummary)}</div>
+              <div class="clean-sub">Cập nhật: ${formatDateTimeVN(g.updatedAt)} · Trung vị kênh: ${Number(g.medianViews || 0).toLocaleString("vi-VN")} lượt xem</div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    const abBadge = (st) => {
+      if (st === "winning") return "Giữ tiêu đề thắng";
+      if (st === "testing_b") return "Đang thử bản B";
+      if (st === "testing_c") return "Đang thử bản C";
+      if (st === "testing_a") return "Đang theo dõi bản A";
+      if (st === "done") return "Đã thử đủ 3 bản";
+      return "Tiêu đề gốc";
+    };
+    const tracked = (g.trackedVideos || []).slice(0, 5);
+    for (const v of tracked) {
+      const cStatus = v.commentPosted ? "Đã bình luận" : v.privacyStatus === "public" ? "Chờ bình luận" : "Chưa lên sóng";
+      rows.push(`
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="row-dot ${v.privacyStatus === "public" ? "" : "warn"}"></span>
+            <div>
+              <div class="clean-title">${esc(v.title)}</div>
+              <div class="clean-sub">${Number(v.views || 0).toLocaleString("vi-VN")} lượt xem · ${Number(v.likes || 0)} thích · ${cStatus} · ${esc(abBadge(v.abStatus))}</div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    if (rows.length === 0) {
+      const recent = [...(g.entries || [])].slice(-4).reverse();
+      for (const ev of recent) {
+        rows.push(`
+          <div class="clean-row">
+            <div class="clean-row-main">
+              <span class="row-dot"></span>
+              <div>
+                <div class="clean-title">${esc(ev.summary || "")}</div>
+                <div class="clean-sub">${formatDateTimeVN(ev.at)}</div>
+              </div>
+            </div>
+          </div>
+        `);
+      }
+    }
+    growthEl.innerHTML = rows.length
+      ? rows.join("")
+      : `<div class="clean-row"><span class="clean-sub">Chưa có dữ liệu sau khi đăng.</span></div>`;
+  }
+
   const ciActionLabel = (a) => {
     if (a === "clean") return "Hệ thống GitHub ổn định";
     if (a === "patched") return "Đã tự sửa lỗi & kiểm thử đạt";
@@ -974,6 +1041,7 @@ async function syncData({ silent = false } = {}) {
       state.history = live.history;
       state.healLog = live.healLog;
       state.ciHealLog = live.ciHealLog || state.ciHealLog;
+      state.growthLog = live.growthLog || state.growthLog;
       state.brainMemory = live.brainMemory || state.brainMemory;
       state.briefs = live.briefs;
       state.evolutionLog = live.evolutionLog;
@@ -992,6 +1060,7 @@ async function syncData({ silent = false } = {}) {
       state.history = pub.history;
       state.healLog = pub.healLog;
       state.ciHealLog = pub.ciHealLog || state.ciHealLog;
+      state.growthLog = pub.growthLog || state.growthLog;
       state.brainMemory = pub.brainMemory || state.brainMemory;
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
@@ -1312,6 +1381,15 @@ function bindEvents() {
   $("toolRunGraphics")?.addEventListener("click", runGraphics);
   $("toolRunResearch").addEventListener("click", runResearch);
   $("toolRunComments").addEventListener("click", runComments);
+  $("toolRunGrowth")?.addEventListener("click", async () => {
+    if (!needConnection("tối ưu lượt xem & tiêu đề")) return;
+    try {
+      await dispatchGrowthOptimizer(state.token, false);
+      toast("Đã gửi lệnh đăng bình luận, cập nhật lượt xem & kiểm tra tiêu đề dự phòng!", "ok");
+    } catch (err) {
+      toast(err.message || "Chưa chạy được tối ưu sau khi đăng.", "err");
+    }
+  });
   $("toolRunDry").addEventListener("click", () => runProduce({ dryRun: true }));
   $("toolRunTrain")?.addEventListener("click", async () => {
     if (!needConnection("chạy tự học từ lượt xem")) return;
@@ -1333,6 +1411,7 @@ function bindEvents() {
     ["swAutoResearch", "autoResearch"],
     ["swAutoRetry", "autoRetryOnFail"],
     ["swAutoComment", "autoCommentAfterPublish"],
+    ["swAutoAbTitle", "autoAbTitle"],
   ];
   switchMap.forEach(([id, key]) => {
     $(id).addEventListener("change", (e) => {

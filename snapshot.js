@@ -12,6 +12,7 @@ export const AUTOPILOT_WORKFLOW_FILE = "daily-youtube-autopilot.yml";
 export const ENGAGEMENT_WORKFLOW_FILE = "post-publish-engagement.yml";
 export const EVOLUTION_WORKFLOW_FILE = "autonomous-rd-evolution.yml";
 export const CI_HEALER_WORKFLOW_FILE = "autonomous-ci-healer.yml";
+export const GROWTH_WORKFLOW_FILE = "post-publish-growth.yml";
 
 export const GENRES = [
   { id: "auto", label: "Tự xoay vòng cho đỡ lặp lại", short: "Tự chọn", desc: "Máy tự chọn chủ đề khác nhau mỗi tập" },
@@ -69,8 +70,9 @@ export const INITIAL_CONFIG = {
   autoSelfTrain: true,
   autoResearch: true,
   autoCiHeal: true,
+  autoAbTitle: true,
   queue: [],
-  updatedAt: "2026-12-28T04:55:00.000Z",
+  updatedAt: "2026-12-28T06:28:00.000Z",
 };
 
 export const INITIAL_HISTORY = {
@@ -354,5 +356,23 @@ export const INITIAL_TRENDS = {
     { videoId: "4ltdSF2SyIw", title: "Chuyện Gì Xảy Ra Khi Mọi Ma Sát Biến Mất Sạch Trong Mười Phút?", genre: "rule_bent", views: 1265, likes: 11 },
     { videoId: "WRm5O28mx44", title: "Bí Ẩn Tàu Ngầm Ma Mắc Kẹt Dưới Lớp Băng Dày Chín Mét", genre: "science_mystery", views: 1243, likes: 6 },
     { videoId: "U7xPranEsUE", title: "Đừng Bấm Tầng 13 Lúc 3 Giờ Sáng — Bạn Có Thấy Bóng Đen Ở Giây Đầu?", genre: "horror", views: 1242, likes: 6 },
+  ],
+};
+
+export const INITIAL_GROWTH_LOG = {
+  version: "v48",
+  updatedAt: "2026-12-28T06:28:00.000Z",
+  lastRunSummary: "Đã sẵn sàng theo dõi bình luận, lượt xem và thử tiêu đề dự phòng mỗi 2 giờ.",
+  medianViews: 1265,
+  videosChecked: 0,
+  commentsPostedThisRun: 0,
+  titlesSwappedThisRun: 0,
+  trackedVideos: [],
+  entries: [
+    {
+      at: "2026-12-28T06:28:00.000Z",
+      action: "stats_checked",
+      summary: "Hệ thống tự đăng bình luận mở màn và tự thử tiêu đề khác khi video ít lượt xem đã sẵn sàng.",
+    },
   ],
 };

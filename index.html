@@ -421,6 +421,20 @@
                       </span>
                     </label>
                   </div>
+
+                  <div class="toggle-row">
+                    <div class="toggle-info">
+                      <strong>Tự thử tiêu đề khác nếu video ít view</strong>
+                      <span>Sau 24 giờ, nếu video ít lượt xem hơn mức trung bình của kênh, hệ thống tự đổi sang tiêu đề dự phòng để kéo thêm người bấm xem.</span>
+                    </div>
+                    <label class="switch-inline" for="swAutoAbTitle">
+                      <span class="switch-state" data-state-for="swAutoAbTitle">Bật</span>
+                      <span class="switch">
+                        <input id="swAutoAbTitle" type="checkbox" role="switch" />
+                        <span class="switch-slider"></span>
+                      </span>
+                    </label>
+                  </div>
                 </div>
               </article>
 
@@ -650,6 +664,10 @@
                       <strong>Tự bình luận video mới</strong>
                       <span>Kiểm tra video vừa công khai và thả bình luận</span>
                     </button>
+                    <button id="toolRunGrowth" class="tool-tile" type="button">
+                      <strong>Tối ưu lượt xem &amp; tiêu đề ngay</strong>
+                      <span>Đăng bình luận, cập nhật lượt xem và thử tiêu đề dự phòng nếu cần</span>
+                    </button>
                     <button id="toolRunDry" class="tool-tile" type="button">
                       <strong>Chạy thử kịch bản</strong>
                       <span>Tạo thử 1 kịch bản kiểm tra, chưa đăng YouTube</span>
@@ -668,6 +686,14 @@
               </div>
 
               <div class="stack-gap">
+                <article class="panel">
+                  <div class="panel-head">
+                    <h2>Theo dõi lượt xem &amp; thử tiêu đề sau khi đăng</h2>
+                    <p>Cứ mỗi 2 giờ hệ thống tự đăng bình luận mở màn và thử đổi tiêu đề nếu video ít lượt xem.</p>
+                  </div>
+                  <div id="growthLogList" class="clean-list"></div>
+                </article>
+
                 <article class="panel">
                   <div class="panel-head">
                     <h2>Trí nhớ &amp; điều học được của kênh</h2>
