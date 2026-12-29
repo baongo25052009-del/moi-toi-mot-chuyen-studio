@@ -183,6 +183,7 @@ function nextCheckSlot(now = new Date()) {
 
 function isScheduled(entry) {
   if (!entry?.scheduledAtUTC) return false;
+  if (entry.privacyStatus === "public") return false;
   return new Date(entry.scheduledAtUTC).getTime() > Date.now();
 }
 
@@ -1072,9 +1073,11 @@ async function syncData({ silent = false } = {}) {
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
       state.trends = pub.trends || state.trends;
-      state.autopilotRuns = pub.autopilotRuns || [];
-      state.activeRun = pub.activeRun || null;
-      state.activeJobs = pub.activeJobs || [];
+      if (pub.runsFetchedOk) {
+        state.autopilotRuns = pub.autopilotRuns || [];
+        state.activeRun = pub.activeRun || null;
+        state.activeJobs = pub.activeJobs || [];
+      }
       state.syncedAt = pub.syncedAt;
     }
     renderAll();
@@ -1097,7 +1100,7 @@ async function syncData({ silent = false } = {}) {
 function schedulePoll() {
   if (state.pollTimer) clearTimeout(state.pollTimer);
   if (!state.connected && !state.activeRun) return;
-  const delay = state.connected ? (state.activeRun ? 15_000 : 45_000) : 45_000;
+  const delay = state.connected ? (state.activeRun ? 20_000 : 60_000) : 120_000;
   state.pollTimer = setTimeout(() => {
     if (document.visibilityState === "visible") syncData({ silent: true });
     else schedulePoll();

@@ -146,11 +146,12 @@ export async function fetchPublicState() {
     fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
     fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
     fetchPublicJson("state/trending-topics.json", INITIAL_TRENDS),
-    apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=10`, "").catch(() => ({
-      workflow_runs: [],
-    })),
+    apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=10`, "")
+      .then((res) => ({ ok: true, workflow_runs: res?.workflow_runs || [] }))
+      .catch(() => ({ ok: false, workflow_runs: [] })),
   ]);
 
+  const runsFetchedOk = Boolean(autopilotRunsRes?.ok);
   const autopilotRuns = autopilotRunsRes?.workflow_runs || [];
   const activeRun =
     autopilotRuns.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting") || null;
@@ -174,6 +175,7 @@ export async function fetchPublicState() {
     briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
     trends: trends?.viralIdeaQueue ? trends : INITIAL_TRENDS,
+    runsFetchedOk,
     autopilotRuns,
     activeRun,
     activeJobs,
