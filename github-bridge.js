@@ -136,7 +136,7 @@ async function fetchPublicJson(filePath, fallback) {
 }
 
 export async function fetchPublicState() {
-  const [config, history, healLog, ciHealLog, growthLog, brainMemory, briefs, evolutionLog, trends] = await Promise.all([
+  const [config, history, healLog, ciHealLog, growthLog, brainMemory, briefs, evolutionLog, trends, autopilotRunsRes] = await Promise.all([
     fetchPublicJson("state/studio-config.json", INITIAL_CONFIG),
     fetchPublicJson("state/published-history.json", INITIAL_HISTORY),
     fetchPublicJson("state/self-heal-log.json", INITIAL_HEAL_LOG),
@@ -146,18 +146,37 @@ export async function fetchPublicState() {
     fetchPublicJson("presets/evolution-briefs.json", INITIAL_EVOLUTION_BRIEFS),
     fetchPublicJson("state/evolution-log.json", INITIAL_EVOLUTION_LOG),
     fetchPublicJson("state/trending-topics.json", INITIAL_TRENDS),
+    apiFetch(`/actions/workflows/${AUTOPILOT_WORKFLOW_FILE}/runs?per_page=10`, "").catch(() => ({
+      workflow_runs: [],
+    })),
   ]);
+
+  const autopilotRuns = autopilotRunsRes?.workflow_runs || [];
+  const activeRun =
+    autopilotRuns.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting") || null;
+  let activeJobs = [];
+  if (activeRun) {
+    try {
+      const jobsRes = await apiFetch(`/actions/runs/${activeRun.id}/jobs`, "");
+      activeJobs = jobsRes?.jobs || [];
+    } catch {
+      activeJobs = [];
+    }
+  }
 
   return {
     config: { ...INITIAL_CONFIG, ...(config || {}) },
     history: history?.entries ? history : INITIAL_HISTORY,
     healLog: healLog?.entries ? healLog : INITIAL_HEAL_LOG,
     ciHealLog: ciHealLog?.entries ? ciHealLog : INITIAL_CI_HEAL_LOG,
-    growthLog: growthLog?.entries ? growthLog : INITIAL_GROWTH_LOG,
+    growthLog: growthLog?.trackedVideos || growthLog?.entries ? growthLog : INITIAL_GROWTH_LOG,
     brainMemory: brainMemory?.learnedRules && brainMemory?.genrePerformance ? brainMemory : INITIAL_BRAIN_MEMORY,
     briefs: briefs?.freshViralIdeas ? briefs : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evolutionLog?.entries ? evolutionLog : INITIAL_EVOLUTION_LOG,
     trends: trends?.viralIdeaQueue ? trends : INITIAL_TRENDS,
+    autopilotRuns,
+    activeRun,
+    activeJobs,
     syncedAt: new Date().toISOString(),
   };
 }
@@ -245,7 +264,7 @@ export async function fetchLiveState(token) {
     history: historyRes.data?.entries ? historyRes.data : INITIAL_HISTORY,
     healLog: healRes.data?.entries ? healRes.data : INITIAL_HEAL_LOG,
     ciHealLog: ciHealRes.data?.entries ? ciHealRes.data : INITIAL_CI_HEAL_LOG,
-    growthLog: growthRes.data?.entries ? growthRes.data : INITIAL_GROWTH_LOG,
+    growthLog: growthRes.data?.trackedVideos || growthRes.data?.entries ? growthRes.data : INITIAL_GROWTH_LOG,
     brainMemory: brainRes.data?.learnedRules && brainRes.data?.genrePerformance ? brainRes.data : INITIAL_BRAIN_MEMORY,
     briefs: briefsRes.data?.freshViralIdeas ? briefsRes.data : INITIAL_EVOLUTION_BRIEFS,
     evolutionLog: evoLogRes.data?.entries ? evoLogRes.data : INITIAL_EVOLUTION_LOG,

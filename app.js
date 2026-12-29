@@ -418,7 +418,14 @@ function renderHomeLists() {
 
   const schedWrap = $("homeScheduledList");
   if (scheduled.length === 0) {
-    schedWrap.innerHTML = `
+    schedWrap.innerHTML = state.activeRun
+      ? `
+      <div class="empty-state">
+        <strong>Đang dựng video mới để hẹn giờ đăng...</strong>
+        <span>Video vừa hoàn thành kiểm tra sẽ tự tải lên YouTube và hiện ngay tại đây (tự làm mới mỗi 45 giây).</span>
+      </div>
+    `
+      : `
       <div class="empty-state">
         <strong>Hiện chưa có video nào đang chờ lên sóng</strong>
         <span>Bấm nút "Tạo video mới ngay" hoặc bật tự động để hệ thống làm dần.</span>
@@ -1065,6 +1072,9 @@ async function syncData({ silent = false } = {}) {
       state.briefs = pub.briefs;
       state.evolutionLog = pub.evolutionLog;
       state.trends = pub.trends || state.trends;
+      state.autopilotRuns = pub.autopilotRuns || [];
+      state.activeRun = pub.activeRun || null;
+      state.activeJobs = pub.activeJobs || [];
       state.syncedAt = pub.syncedAt;
     }
     renderAll();
@@ -1086,8 +1096,8 @@ async function syncData({ silent = false } = {}) {
 
 function schedulePoll() {
   if (state.pollTimer) clearTimeout(state.pollTimer);
-  if (!state.connected) return;
-  const delay = state.activeRun ? 15_000 : 45_000;
+  if (!state.connected && !state.activeRun) return;
+  const delay = state.connected ? (state.activeRun ? 15_000 : 45_000) : 45_000;
   state.pollTimer = setTimeout(() => {
     if (document.visibilityState === "visible") syncData({ silent: true });
     else schedulePoll();
